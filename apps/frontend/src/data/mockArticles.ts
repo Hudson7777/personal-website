@@ -3,7 +3,7 @@
  * Replace with real data from API later
  */
 
-export type ArticleCategory = 'ai' | 'travel' | 'photography' | 'history'
+export type ArticleCategory = 'ai' | 'history' | 'investment' | 'thoughts'
 
 export interface Article {
   id: string

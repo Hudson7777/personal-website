@@ -3,7 +3,7 @@ import { z } from 'zod'
 /**
  * 文章分类枚举
  */
-export const ArticleCategory = z.enum(['ai', 'travel', 'photography', 'history'])
+export const ArticleCategory = z.enum(['ai', 'history', 'investment', 'thoughts'])
 export type ArticleCategory = z.infer<typeof ArticleCategory>
 
 /**
