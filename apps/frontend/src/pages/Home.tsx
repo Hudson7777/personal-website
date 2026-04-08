@@ -33,13 +33,30 @@ export default function Home() {
     <div>
       <SEO
         title="Personal"
-        description="A personal website showcasing thoughts on AI, travel, photography, and history."
+        description="前端转全栈数据开发，热爱AI、历史人文、solo旅行与摄影。"
         url="/"
         type="website"
       />
 
-      {/* Hero — gradient fades into unified page background, no dividers */}
+      {/* Hero */}
       <Hero profile={profile} />
+
+      {/* About Me — moved to top, rewritten from personal intro */}
+      <Section title="About Me" padding="lg">
+        <Container size="sm">
+          <div className="card-base p-8 sm:p-10 space-y-4 reveal">
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              本科计算机视觉，研究生人机交互，入职后前端转数据，被动实现了全栈梦想。变的是领域，不变的是对AI贯穿始终的热情。
+            </p>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              理科是工作，文科才是梦想。热爱历史人文、solo旅行、摄影和研究股市，相信对一座城市最大的敬意就是探索她的每一个角落。
+            </p>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              无可救药的乐观派，坚信工作的目的是为了更快乐地生活。
+            </p>
+          </div>
+        </Container>
+      </Section>
 
       {/* Latest Articles */}
       <Section
@@ -60,23 +77,6 @@ export default function Home() {
       >
         <Container>
           <InterestsSection interests={interests} isLoading={profileLoading} />
-        </Container>
-      </Section>
-
-      {/* About Me */}
-      <Section title="About Me" padding="lg">
-        <Container size="sm">
-          <div className="card-base p-8 sm:p-10 space-y-5 reveal" style={{ transitionDelay: '80ms' }}>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              I'm passionate about exploring the intersection of technology and human experience. Through this website, I share my journey and insights across multiple domains.
-            </p>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              Whether it's discussing the latest AI developments, sharing travel stories, showcasing photography, or exploring historical topics, I aim to provide thoughtful and engaging content that inspires and educates.
-            </p>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              Feel free to explore my content, connect with me on social media, or reach out if you'd like to collaborate or discuss any topics that interest you.
-            </p>
-          </div>
         </Container>
       </Section>
     </div>
