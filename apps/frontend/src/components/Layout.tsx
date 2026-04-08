@@ -24,11 +24,12 @@ export default function Layout() {
   }, [location.pathname])
 
   const navItems = [
-    { path: '/', label: 'Home' },
-    { path: '/articles', label: 'Articles' },
-    { path: '/travel', label: 'Travel' },
+    { path: '/',            label: 'Home' },
+    { path: '/about',       label: 'About Me' },
+    { path: '/articles',    label: 'Articles' },
+    { path: '/thoughts',    label: 'Thoughts' },
+    { path: '/travel',      label: 'Travel' },
     { path: '/photography', label: 'Photography' },
-    { path: '/history', label: 'History' },
   ]
 
   const isActive = (path: string) => {

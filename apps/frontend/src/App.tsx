@@ -17,6 +17,8 @@ import AdminArticles from './pages/AdminArticles'
 import AdminComments from './pages/AdminComments'
 import AdminArticleEditor from './pages/AdminArticleEditor'
 import Search from './pages/Search'
+import About from './pages/About'
+import Thoughts from './pages/Thoughts'
 
 function App() {
   return (
@@ -36,6 +38,9 @@ function App() {
             <Route path="/photography/:id" element={<ArticleDetail />} />
             <Route path="/history" element={<History />} />
             <Route path="/history/:id" element={<ArticleDetail />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/thoughts" element={<Thoughts />} />
+            <Route path="/thoughts/:id" element={<ArticleDetail />} />
             <Route path="*" element={<NotFound />} />
           </Route>
 
