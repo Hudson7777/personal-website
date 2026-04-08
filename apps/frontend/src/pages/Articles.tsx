@@ -12,12 +12,12 @@ type FilterCategory = ArticleCategory | 'all'
 const CATEGORY_LABELS: Record<FilterCategory, string> = {
   all: 'All',
   ai: 'AI',
-  travel: 'Travel',
-  photography: 'Photography',
   history: 'History',
+  investment: 'Investment',
+  thoughts: 'Thoughts',
 }
 
-const FILTER_TABS: FilterCategory[] = ['all', 'ai', 'travel', 'photography', 'history']
+const FILTER_TABS: FilterCategory[] = ['all', 'ai', 'history', 'investment']
 
 export default function Articles() {
   const [activeCategory, setActiveCategory] = useState<FilterCategory>('all')

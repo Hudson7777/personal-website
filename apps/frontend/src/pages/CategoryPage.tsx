@@ -6,7 +6,7 @@ import ArticleGrid from '@/components/ArticleGrid'
 import SEO from '@/components/SEO'
 
 interface CategoryPageProps {
-  category: ArticleCategory
+  category: string
   title: string
   subtitle: string
   seoDescription: string
@@ -20,7 +20,7 @@ export default function CategoryPage({
   seoDescription,
   emptyMessage,
 }: CategoryPageProps) {
-  const { articles, isLoading } = useArticles({ category })
+  const { articles, isLoading } = useArticles({ category: category as ArticleCategory })
 
   return (
     <div>

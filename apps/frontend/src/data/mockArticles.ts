@@ -94,7 +94,7 @@ Known for its underground music scene and vintage fashion stores.
 
 Tokyo rewards those who venture off the beaten path.
     `,
-    category: 'travel',
+    category: 'history',
     tags: ['Travel', 'Japan', 'Tokyo', 'Adventure'],
     coverImage: 'https://images.unsplash.com/photo-1540959375944-7049f642e9a0?w=800&h=400&fit=crop',
     author: {
@@ -139,7 +139,7 @@ Landscape photography is about capturing the beauty of nature and telling storie
 
 Remember, the best camera is the one you have with you.
     `,
-    category: 'photography',
+    category: 'ai',
     tags: ['Photography', 'Landscape', 'Tips', 'Techniques'],
     coverImage: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
     author: {

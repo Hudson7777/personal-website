@@ -15,10 +15,10 @@ import Button from '@/components/Button'
 const lowlight = createLowlight(common)
 
 const CATEGORIES: { value: ArticleCategory; label: string }[] = [
-  { value: 'ai',          label: 'AI Articles' },
-  { value: 'travel',      label: 'Travel' },
-  { value: 'photography', label: 'Photography' },
-  { value: 'history',     label: 'History' },
+  { value: 'ai',         label: 'AI Articles' },
+  { value: 'history',    label: 'History' },
+  { value: 'investment', label: 'Investment' },
+  { value: 'thoughts',   label: 'Thoughts' },
 ]
 
 // ─── TipTap Toolbar ──────────────────────────────────────────────
