@@ -8,7 +8,6 @@ import Home from './pages/Home'
 import Articles from './pages/Articles'
 import Travel from './pages/Travel'
 import Photography from './pages/Photography'
-import History from './pages/History'
 import ArticleDetail from './pages/ArticleDetail'
 import NotFound from './pages/NotFound'
 import AdminLogin from './pages/AdminLogin'
@@ -36,8 +35,6 @@ function App() {
             <Route path="/travel/:id" element={<ArticleDetail />} />
             <Route path="/photography" element={<Photography />} />
             <Route path="/photography/:id" element={<ArticleDetail />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/history/:id" element={<ArticleDetail />} />
             <Route path="/about" element={<About />} />
             <Route path="/thoughts" element={<Thoughts />} />
             <Route path="/thoughts/:id" element={<ArticleDetail />} />
