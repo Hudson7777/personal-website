@@ -9,12 +9,11 @@ import { cn } from '@/lib/utils'
 
 type FilterCategory = ArticleCategory | 'all'
 
-const CATEGORY_LABELS: Record<FilterCategory, string> = {
+const CATEGORY_LABELS: Partial<Record<FilterCategory, string>> & Record<'all', string> = {
   all: 'All',
   ai: 'AI',
   history: 'History',
   investment: 'Investment',
-  thoughts: 'Thoughts',
 }
 
 const FILTER_TABS: FilterCategory[] = ['all', 'ai', 'history', 'investment']
@@ -53,7 +52,7 @@ export default function Articles() {
                     : 'bg-muted text-muted-foreground hover:bg-secondary hover:text-foreground'
                 )}
               >
-                {CATEGORY_LABELS[cat]}
+                {CATEGORY_LABELS[cat] ?? cat}
               </button>
             ))}
           </div>
@@ -61,7 +60,7 @@ export default function Articles() {
           <ArticleGrid
             articles={articles}
             isLoading={isLoading}
-            emptyMessage={`No ${activeCategory === 'all' ? '' : CATEGORY_LABELS[activeCategory] + ' '}articles yet. Check back soon!`}
+            emptyMessage={`No ${activeCategory === 'all' ? '' : (CATEGORY_LABELS[activeCategory] ?? activeCategory) + ' '}articles yet. Check back soon!`}
           />
         </Container>
       </Section>
