@@ -10,12 +10,18 @@ import { cn } from '@/lib/utils'
 const PRESET_TAGS = ['All', 'AI', '职场', '生活', '投资', '读书', '随想']
 
 function groupByYear(articles: Article[]): Record<string, Article[]> {
-  return articles.reduce((acc, article) => {
+  const acc = articles.reduce((acc, article) => {
     const year = new Date(article.createdAt).getFullYear().toString()
     if (!acc[year]) acc[year] = []
     acc[year].push(article)
     return acc
   }, {} as Record<string, Article[]>)
+
+  Object.keys(acc).forEach(year => {
+    acc[year].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  })
+
+  return acc
 }
 
 function formatDate(dateStr: string): string {
@@ -116,7 +122,7 @@ export default function Thoughts() {
                     return (
                       <div key={article.id} className="relative reveal">
                         {/* Timeline dot */}
-                        <div className="absolute -left-[25px] top-1.5 w-2 h-2 rounded-full bg-accent/60 ring-2 ring-background" />
+                        <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-accent/60 ring-2 ring-background" />
 
                         <div className="flex items-start gap-4">
                           {/* Date */}
