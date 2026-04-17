@@ -56,3 +56,4 @@ prisma/migrations/
 
 # Local uploads
 public/uploads/
+.worktrees/
