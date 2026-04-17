@@ -10,9 +10,13 @@ export default function AdminLayout() {
     { path: '/admin/dashboard', label: 'Dashboard' },
     { path: '/admin/articles', label: 'Articles' },
     { path: '/admin/comments', label: 'Comments' },
+    { path: '/admin/photography', label: 'Photography' },
   ]
 
-  const isActive = (path: string) => location.pathname === path
+  const isActive = (path: string) => {
+    if (path === '/admin/dashboard') return location.pathname === path
+    return location.pathname.startsWith(path)
+  }
 
   return (
     <div className="min-h-screen bg-background flex">
