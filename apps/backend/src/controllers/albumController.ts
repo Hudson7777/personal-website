@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import sizeOf from 'image-size'
 import fs from 'fs'
-import path from 'path'
 import { albumService } from '../services/albumService'
 import {
   createAlbumSchema,
@@ -10,10 +9,8 @@ import {
   reorderPhotosSchema,
   setCoverSchema,
 } from '../schemas/albumSchema'
-import { sendSuccess } from '../utils/response'
+import { sendSuccess, sendError } from '../utils/response'
 import { AuthRequest } from '../middleware/auth'
-
-const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads')
 
 export class AlbumController {
   async getAlbums(req: Request, res: Response, next: NextFunction) {
@@ -66,9 +63,11 @@ export class AlbumController {
   async addPhotos(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const files = req.files as Express.Multer.File[]
+      if (!files || files.length === 0) {
+        return sendError(res, 'Bad Request', 'No files uploaded', 400)
+      }
       const imageSizes = files.map((file) => {
-        const buffer = fs.readFileSync(path.join(UPLOAD_DIR, file.filename))
-        const { width, height } = sizeOf(buffer)
+        const { width, height } = sizeOf(fs.readFileSync(file.path))
         return { width: width ?? 0, height: height ?? 0 }
       })
       const photos = await albumService.addPhotos(req.params.id, files, imageSizes)
