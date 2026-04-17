@@ -20,27 +20,78 @@ model User {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   articles  Article[]
+  thoughts  Thought[]
   comments  Comment[]
 }
 
 model Article {
-  id        String     @id @default(cuid())
-  title     String
-  content   String     // TipTap editor content (stored as JSON string)
-  category  String     // 'ai' | 'travel' | 'photography' | 'history'
-  tags      String     @default("")  // Stored as comma-separated string
-  excerpt   String?
+  id         String       @id @default(cuid())
+  title      String
+  content    String
+  category   String       // 'ai' | 'history' | 'investment' | ... (Zod layer validates)
+  excerpt    String?
   coverImage String?
-  published Boolean    @default(false)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId  String
-  comments  Comment[]
+  readTime   Int?         // minutes, calculated on create/update
+  published  Boolean      @default(false)
+  sortOrder  Int          @default(0)
+  author     User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId   String
+  tags       ArticleTag[]
+  comments   Comment[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
   @@index([authorId])
   @@index([category])
   @@index([published])
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+}
+
+model Thought {
+  id        String       @id @default(cuid())
+  content   String
+  title     String?
+  excerpt   String?
+  published Boolean      @default(false)
+  author    User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  tags      ThoughtTag[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([authorId])
+  @@index([published])
+  @@index([createdAt])
+}
+
+model ThoughtTag {
+  thoughtId String
+  tagId     String
+  thought   Thought @relation(fields: [thoughtId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([thoughtId, tagId])
+  @@index([tagId])
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  slug      String       @unique
+  color     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  articles  ArticleTag[]
+  thoughts  ThoughtTag[]
 }
 
 model Comment {
@@ -59,20 +110,6 @@ model Comment {
   @@index([authorId])
   @@index([articleId])
   @@index([parentId])
-}
-
-model Category {
-  id          String     @id @default(cuid())
-  name        String     @unique
-  description String?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-}
-
-model Tag {
-  id        String     @id @default(cuid())
-  name      String     @unique
-  createdAt DateTime   @default(now())
 }
 
 model Album {
