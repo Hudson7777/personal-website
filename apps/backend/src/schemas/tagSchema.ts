@@ -1,17 +1,10 @@
 import { z } from 'zod'
 
-/**
- * 创建标签的验证 schema
- */
 export const createTagSchema = z.object({
-  name: z.string().min(1, 'Tag name is required').max(50, 'Tag name must be less than 50 characters'),
+  name: z.string().min(1, 'Name is required').max(50),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid hex color').optional().nullable(),
 })
 
 export type CreateTagInput = z.infer<typeof createTagSchema>
-
-/**
- * 更新标签的验证 schema
- */
 export const updateTagSchema = createTagSchema.partial()
-
 export type UpdateTagInput = z.infer<typeof updateTagSchema>
