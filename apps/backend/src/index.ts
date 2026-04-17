@@ -14,6 +14,7 @@ import tagsRouter from './routes/tags'
 import uploadRouter from './routes/upload'
 import seoRouter from './routes/seo'
 import adminRouter from './routes/admin'
+import albumsRouter from './routes/albums'
 
 dotenv.config()
 
@@ -82,6 +83,7 @@ app.use('/api/categories', categoriesRouter)
 app.use('/api/tags', tagsRouter)
 app.use('/api/upload', uploadRouter)
 app.use('/api/admin', adminRouter)
+app.use('/api/albums', albumsRouter)
 app.use('/', seoRouter)
 
 // 404 handler
