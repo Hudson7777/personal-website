@@ -67,17 +67,16 @@ export class AlbumService {
   }
 
   async updateAlbum(id: string, data: UpdateAlbumInput) {
-    const existing = await prisma.album.findUnique({ where: { id } })
-    if (!existing) {
-      throw new NotFoundError('Album')
+    try {
+      return await prisma.album.update({
+        where: { id },
+        data,
+        include: { photos: true },
+      })
+    } catch (error: any) {
+      if (error?.code === 'P2025') throw new NotFoundError('Album')
+      throw error
     }
-
-    const album = await prisma.album.update({
-      where: { id },
-      data,
-    })
-
-    return album
   }
 
   async deleteAlbum(id: string) {
@@ -176,8 +175,8 @@ export class AlbumService {
 
     await prisma.$transaction(
       photos.map(({ id, sortOrder }) =>
-        prisma.photo.update({
-          where: { id },
+        prisma.photo.updateMany({
+          where: { id, albumId },
           data: { sortOrder },
         })
       )
@@ -185,19 +184,11 @@ export class AlbumService {
   }
 
   async setCover(albumId: string, photoUrl: string) {
-    const album = await prisma.album.findUnique({
-      where: { id: albumId },
-      include: { photos: true },
-    })
+    const album = await prisma.album.findUnique({ where: { id: albumId } })
+    if (!album) throw new NotFoundError('Album')
 
-    if (!album) {
-      throw new NotFoundError('Album')
-    }
-
-    const belongs = album.photos.some((p) => p.url === photoUrl)
-    if (!belongs) {
-      throw new ValidationError('photoUrl does not belong to this album')
-    }
+    const photo = await prisma.photo.findFirst({ where: { albumId, url: photoUrl } })
+    if (!photo) throw new ValidationError('photoUrl does not belong to this album')
 
     return prisma.album.update({
       where: { id: albumId },
