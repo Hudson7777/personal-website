@@ -74,3 +74,38 @@ model Tag {
   name      String     @unique
   createdAt DateTime   @default(now())
 }
+
+model Album {
+  id          String    @id @default(cuid())
+  title       String                    // 主标题，如 "KYOTO"
+  subtitle    String?                   // 副标题，如 "古都的春天"
+  location    String                    // 地点，如 "Japan"
+  description String?                   // 长文介绍
+  coverImage  String?                   // 封面图 URL；指向某张 Photo.url，删除对应 photo 时需同步清空
+  date        DateTime                  // 拍摄时间
+  published   Boolean   @default(false)
+  sortOrder   Int       @default(0)     // 主页面 album 排列顺序
+  photos      Photo[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([published])
+  @@index([sortOrder])
+}
+
+model Photo {
+  id          String    @id @default(cuid())
+  albumId     String
+  album       Album     @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  url         String                    // 图片存储 URL
+  title       String?                   // 照片标题（短）
+  caption     String?                   // 照片描述（长）
+  width       Int?                      // 原始宽度（上传时提取，masonry 布局用）
+  height      Int?                      // 原始高度（上传时提取，masonry 布局用）
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([albumId])
+  @@index([albumId, sortOrder])
+}
