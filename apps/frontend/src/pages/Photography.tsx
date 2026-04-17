@@ -71,21 +71,25 @@ export default function Photography() {
                 to={`/photography/${album.id}`}
                 className="block group"
               >
-                <div className="grid grid-cols-3 gap-1 rounded-xl overflow-hidden transition-all duration-[220ms] group-hover:-translate-y-0.5 group-hover:shadow-lg">
-                  {(album.previewPhotos || []).slice(0, 6).map((photo) => (
-                    <div
-                      key={photo.id}
-                      className="bg-muted overflow-hidden"
-                      style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : '4/3' }}
-                    >
-                      <img
-                        src={photo.url}
-                        alt=""
-                        className="w-full h-full object-cover transition-transform duration-[350ms] group-hover:scale-[1.02]"
-                        loading="lazy"
-                      />
-                    </div>
-                  ))}
+                {/* outer: transition, hover translate + shadow — NO overflow-hidden here */}
+                <div className="rounded-xl transition-all duration-[220ms] group-hover:-translate-y-0.5 group-hover:shadow-lg">
+                  {/* inner: overflow-hidden to clip images to rounded corners */}
+                  <div className="grid grid-cols-3 gap-1 rounded-xl overflow-hidden">
+                    {(album.previewPhotos || []).slice(0, 6).map((photo) => (
+                      <div
+                        key={photo.id}
+                        className="bg-muted overflow-hidden"
+                        style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : '4/3' }}
+                      >
+                        <img
+                          src={photo.url}
+                          alt=""
+                          className="w-full h-full object-cover transition-transform duration-[350ms] group-hover:scale-[1.02]"
+                          loading="lazy"
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </Link>
             </div>
