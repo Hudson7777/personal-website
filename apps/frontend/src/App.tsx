@@ -22,6 +22,9 @@ import AlbumDetail from './pages/AlbumDetail'
 import AdminPhotography from './pages/AdminPhotography'
 import AdminAlbumEditor from './pages/AdminAlbumEditor'
 import AdminAlbumPhotos from './pages/AdminAlbumPhotos'
+import AdminThoughts from './pages/AdminThoughts'
+import AdminThoughtEditor from './pages/AdminThoughtEditor'
+import AdminTags from './pages/AdminTags'
 
 function App() {
   return (
@@ -63,6 +66,10 @@ function App() {
             <Route path="/admin/photography/new" element={<AdminAlbumEditor />} />
             <Route path="/admin/photography/:id/edit" element={<AdminAlbumEditor />} />
             <Route path="/admin/photography/:id/photos" element={<AdminAlbumPhotos />} />
+            <Route path="/admin/thoughts" element={<AdminThoughts />} />
+            <Route path="/admin/thoughts/new" element={<AdminThoughtEditor />} />
+            <Route path="/admin/thoughts/:id/edit" element={<AdminThoughtEditor />} />
+            <Route path="/admin/tags" element={<AdminTags />} />
           </Route>
         </Routes>
       </Router>

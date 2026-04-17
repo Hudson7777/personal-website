@@ -12,6 +12,13 @@ import { useToast } from '@/hooks/useToast'
 import { ArticleCategory } from '@/data/mockArticles'
 import Button from '@/components/Button'
 
+interface Tag {
+  id: string
+  name: string
+  slug: string
+  color?: string | null
+}
+
 const lowlight = createLowlight(common)
 
 const CATEGORIES: { value: ArticleCategory; label: string }[] = [
@@ -72,10 +79,11 @@ export default function AdminArticleEditor() {
   const navigate = useNavigate()
   const isEditing = Boolean(id)
 
-  const [title,       setTitle]       = useState('')
-  const [category,    setCategory]    = useState<ArticleCategory>('ai')
-  const [tags,        setTags]        = useState('')
-  const [excerpt,     setExcerpt]     = useState('')
+  const [title,           setTitle]           = useState('')
+  const [category,        setCategory]        = useState<ArticleCategory>('ai')
+  const [selectedTagIds,  setSelectedTagIds]  = useState<string[]>([])
+  const [availableTags,   setAvailableTags]   = useState<Tag[]>([])
+  const [excerpt,         setExcerpt]         = useState('')
   const [coverImage,  setCoverImage]  = useState('')
   const [published,   setPublished]   = useState(false)
   const [isSaving,    setIsSaving]    = useState(false)
@@ -83,6 +91,11 @@ export default function AdminArticleEditor() {
   const [error,       setError]       = useState('')
   const toast = useToast()
   const [imageUploading, setImageUploading] = useState(false)
+
+  // ─── Load available tags ────────────────────────────────────────
+  useEffect(() => {
+    api.get('/tags').then(res => setAvailableTags(res.data.data || []))
+  }, [])
 
   // ─── TipTap editor ─────────────────────────────────────────────
   const editor = useEditor({
@@ -109,7 +122,7 @@ export default function AdminArticleEditor() {
         if (!article) { setError('Article not found'); return }
         setTitle(article.title)
         setCategory(article.category)
-        setTags(Array.isArray(article.tags) ? article.tags.map(t => t.name).join(', ') : '')
+        setSelectedTagIds(Array.isArray(article.tags) ? article.tags.map((t: Tag) => t.id) : [])
         setExcerpt(article.excerpt || '')
         setCoverImage(article.coverImage || '')
         setPublished(article.published ?? false)
@@ -177,7 +190,7 @@ export default function AdminArticleEditor() {
       title:      title.trim(),
       content:    editor.getHTML(),
       category,
-      tags:       tags.split(',').map(t => t.trim()).filter(Boolean).join(','),
+      tagIds:     selectedTagIds,
       excerpt:    excerpt.trim() || undefined,
       coverImage: coverImage.trim() || undefined,
       published:  publishNow !== undefined ? publishNow : published,
@@ -320,15 +333,25 @@ export default function AdminArticleEditor() {
 
           {/* Tags */}
           <div className="card-base p-4">
-            <h3 className="text-sm font-semibold text-foreground mb-1.5">Tags</h3>
-            <p className="text-xs text-muted-foreground mb-2">Comma separated</p>
-            <input
-              type="text"
-              value={tags}
-              onChange={e => setTags(e.target.value)}
-              placeholder="AI, Machine Learning, ..."
-              className="w-full px-3 py-2 rounded-lg border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
-            />
+            <h3 className="text-sm font-semibold text-foreground mb-3">Tags</h3>
+            <div className="flex flex-wrap gap-2">
+              {availableTags.map(tag => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  onClick={() => setSelectedTagIds(prev =>
+                    prev.includes(tag.id) ? prev.filter(id => id !== tag.id) : [...prev, tag.id]
+                  )}
+                  className={`text-xs px-3 py-1 rounded-full border transition-colors ${
+                    selectedTagIds.includes(tag.id)
+                      ? 'bg-accent text-white border-accent'
+                      : 'bg-muted text-muted-foreground border-border hover:border-accent/50'
+                  }`}
+                >
+                  #{tag.name}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Cover Image */}

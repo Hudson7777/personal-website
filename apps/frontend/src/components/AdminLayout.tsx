@@ -9,8 +9,10 @@ export default function AdminLayout() {
   const navItems = [
     { path: '/admin/dashboard', label: 'Dashboard' },
     { path: '/admin/articles', label: 'Articles' },
-    { path: '/admin/comments', label: 'Comments' },
+    { path: '/admin/thoughts', label: 'Thoughts' },
     { path: '/admin/photography', label: 'Photography' },
+    { path: '/admin/comments', label: 'Comments' },
+    { path: '/admin/tags', label: 'Tags' },
   ]
 
   const isActive = (path: string) => {
