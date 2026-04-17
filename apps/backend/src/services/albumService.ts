@@ -195,6 +195,25 @@ export class AlbumService {
       data: { coverImage: photoUrl },
     })
   }
+
+  async getAdminAlbums() {
+    const albums = await prisma.album.findMany({
+      orderBy: { sortOrder: 'asc' },
+      include: {
+        _count: { select: { photos: true } },
+        photos: {
+          take: 1,
+          orderBy: { sortOrder: 'asc' },
+          select: { id: true, url: true },
+        },
+      },
+    })
+    return albums.map(({ _count, photos, ...album }) => ({
+      ...album,
+      photoCount: _count.photos,
+      previewPhotos: photos,
+    }))
+  }
 }
 
 export const albumService = new AlbumService()

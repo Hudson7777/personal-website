@@ -57,6 +57,21 @@ export class SEOController {
         sitemap += '  </url>\n'
       }
 
+      // Add album detail pages
+      const albums = await prisma.album.findMany({
+        where: { published: true },
+        select: { id: true, updatedAt: true },
+        orderBy: { updatedAt: 'desc' },
+      })
+
+      for (const album of albums) {
+        sitemap += '  <url>\n'
+        sitemap += `    <loc>${baseUrl}/photography/${album.id}</loc>\n`
+        sitemap += `    <lastmod>${album.updatedAt.toISOString().split('T')[0]}</lastmod>\n`
+        sitemap += '    <priority>0.7</priority>\n'
+        sitemap += '  </url>\n'
+      }
+
       sitemap += '</urlset>'
 
       // Set response headers

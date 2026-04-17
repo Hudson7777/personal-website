@@ -115,6 +115,24 @@ export class AlbumController {
       next(error)
     }
   }
+
+  async getAdminAlbums(req: Request, res: Response, next: NextFunction) {
+    try {
+      const albums = await albumService.getAdminAlbums()
+      sendSuccess(res, albums, 'Albums retrieved successfully')
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  async getAdminAlbumById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const album = await albumService.getAlbumById(req.params.id, true)
+      sendSuccess(res, album, 'Album retrieved successfully')
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export const albumController = new AlbumController()
