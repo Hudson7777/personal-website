@@ -2,17 +2,30 @@ import prisma from '../lib/prisma'
 import { CreateArticleInput, UpdateArticleInput, QueryArticlesInput } from '../schemas/articleSchema'
 import { NotFoundError } from '../utils/errors'
 
-/**
- * 文章服务层
- */
+function calculateReadTime(content: string): number {
+  const text = content.replace(/<[^>]*>/g, '').replace(/[{}\[\]",:]/g, ' ')
+  const words = text.split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.ceil(words / 300))
+}
+
+function mapArticleTags(article: any) {
+  return {
+    ...article,
+    tags: article.tags?.map((at: any) => at.tag) ?? [],
+    commentCount: article._count?.comments ?? article.comments?.length ?? 0,
+  }
+}
+
+const articleInclude = {
+  author: { select: { id: true, name: true, avatar: true } },
+  tags: { include: { tag: true } },
+  _count: { select: { comments: true } },
+}
+
 export class ArticleService {
-  /**
-   * 获取文章列表（支持分页、筛选、排序）
-   */
   async getArticles(query: QueryArticlesInput) {
     const { page, limit, category, published, search, sort } = query
 
-    // 构建查询条件
     const where: any = {}
 
     if (category) {
@@ -31,78 +44,45 @@ export class ArticleService {
       ]
     }
 
-    // 计算分页
     const skip = (page - 1) * limit
 
-    // 构建排序
     let orderBy: any = { createdAt: 'desc' }
     if (sort === 'oldest') {
       orderBy = { createdAt: 'asc' }
     } else if (sort === 'popular') {
-      // 这里可以根据浏览量或评论数排序，暂时按更新时间排序
       orderBy = { updatedAt: 'desc' }
     }
 
-    // 并行查询总数和数据
     const [articles, total] = await Promise.all([
       prisma.article.findMany({
         where,
         skip,
         take: limit,
         orderBy,
-        include: {
-          author: {
-            select: {
-              id: true,
-              name: true,
-              avatar: true,
-            },
-          },
-          comments: {
-            select: {
-              id: true,
-            },
-          },
-        },
+        include: articleInclude,
       }),
       prisma.article.count({ where }),
     ])
 
     return {
-      articles: articles.map((article: any) => this.formatArticle(article)),
+      articles: articles.map((article: any) => mapArticleTags(article)),
       total,
       page,
       limit,
     }
   }
 
-  /**
-   * 获取单篇文章
-   */
   async getArticleById(id: string) {
     const article = await prisma.article.findUnique({
       where: { id },
       include: {
-        author: {
-          select: {
-            id: true,
-            name: true,
-            avatar: true,
-          },
-        },
+        author: { select: { id: true, name: true, avatar: true } },
+        tags: { include: { tag: true } },
         comments: {
           include: {
-            author: {
-              select: {
-                id: true,
-                name: true,
-                avatar: true,
-              },
-            },
+            author: { select: { id: true, name: true, avatar: true } },
           },
-          orderBy: {
-            createdAt: 'desc',
-          },
+          orderBy: { createdAt: 'desc' },
         },
       },
     })
@@ -111,65 +91,59 @@ export class ArticleService {
       throw new NotFoundError('Article')
     }
 
-    return this.formatArticle(article)
+    return mapArticleTags(article)
   }
 
-  /**
-   * 创建文章
-   */
   async createArticle(data: CreateArticleInput, authorId: string) {
+    const readTime = calculateReadTime(data.content)
+    const { tagIds, ...rest } = data
+
     const article = await prisma.article.create({
       data: {
-        ...data,
+        title: rest.title,
+        content: rest.content,
+        category: rest.category,
+        excerpt: rest.excerpt,
+        coverImage: rest.coverImage,
+        readTime,
+        published: rest.published ?? false,
         authorId,
+        tags: tagIds?.length ? {
+          create: tagIds.map(tagId => ({ tag: { connect: { id: tagId } } }))
+        } : undefined,
       },
-      include: {
-        author: {
-          select: {
-            id: true,
-            name: true,
-            avatar: true,
-          },
-        },
-      },
+      include: articleInclude,
     })
 
-    return this.formatArticle(article)
+    return mapArticleTags(article)
   }
 
-  /**
-   * 更新文章
-   */
   async updateArticle(id: string, data: UpdateArticleInput) {
+    const readTime = data.content ? calculateReadTime(data.content) : undefined
+    const { tagIds, ...rest } = data
+
     const article = await prisma.article.update({
       where: { id },
-      data,
-      include: {
-        author: {
-          select: {
-            id: true,
-            name: true,
-            avatar: true,
-          },
-        },
+      data: {
+        ...rest,
+        readTime,
+        tags: tagIds !== undefined ? {
+          deleteMany: {},
+          create: tagIds.map(tagId => ({ tag: { connect: { id: tagId } } }))
+        } : undefined,
       },
+      include: articleInclude,
     })
 
-    return this.formatArticle(article)
+    return mapArticleTags(article)
   }
 
-  /**
-   * 删除文章
-   */
   async deleteArticle(id: string) {
     await prisma.article.delete({
       where: { id },
     })
   }
 
-  /**
-   * 获取相关文章
-   */
   async getRelatedArticles(articleId: string, limit: number = 3) {
     const article = await prisma.article.findUnique({
       where: { id: articleId },
@@ -188,38 +162,10 @@ export class ArticleService {
       },
       take: limit,
       orderBy: { createdAt: 'desc' },
-      include: {
-        author: {
-          select: {
-            id: true,
-            name: true,
-            avatar: true,
-          },
-        },
-      },
+      include: articleInclude,
     })
 
-    return relatedArticles.map((a: any) => this.formatArticle(a))
-  }
-
-  /**
-   * 格式化文章数据
-   */
-  private formatArticle(article: any): any {
-    return {
-      id: article.id,
-      title: article.title,
-      content: article.content,
-      category: article.category,
-      excerpt: article.excerpt,
-      coverImage: article.coverImage,
-      tags: article.tags ? article.tags.split(',').filter((t: string) => t.trim()) : [],
-      published: article.published,
-      author: article.author,
-      createdAt: article.createdAt,
-      updatedAt: article.updatedAt,
-      commentCount: article.comments?.length || 0,
-    }
+    return relatedArticles.map((a: any) => mapArticleTags(a))
   }
 }
 

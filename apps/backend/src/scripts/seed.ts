@@ -2,13 +2,9 @@ import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
 
-/**
- * 数据库种子脚本 - 初始化测试数据
- */
 async function main() {
-  console.log('🌱 Seeding database...')
+  console.log('Seeding database...')
 
-  // 创建用户
   const user = await prisma.user.create({
     data: {
       email: 'admin@example.com',
@@ -19,61 +15,23 @@ async function main() {
     },
   })
 
-  console.log('✅ User created:', user.id)
+  console.log('User created:', user.id)
 
-  // 创建分类
-  const categories = await Promise.all([
-    prisma.category.create({
-      data: {
-        name: 'AI',
-        description: 'Artificial Intelligence and Machine Learning',
-      },
-    }),
-    prisma.category.create({
-      data: {
-        name: 'Travel',
-        description: 'Travel stories and experiences',
-      },
-    }),
-    prisma.category.create({
-      data: {
-        name: 'Photography',
-        description: 'Photography tips and techniques',
-      },
-    }),
-    prisma.category.create({
-      data: {
-        name: 'History',
-        description: 'Historical topics and insights',
-      },
-    }),
-  ])
-
-  console.log('✅ Categories created:', categories.length)
-
-  // 创建标签
   const tags = await Promise.all([
-    prisma.tag.create({ data: { name: 'AI' } }),
-    prisma.tag.create({ data: { name: 'Machine Learning' } }),
-    prisma.tag.create({ data: { name: 'Future' } }),
-    prisma.tag.create({ data: { name: 'Technology' } }),
-    prisma.tag.create({ data: { name: 'Travel' } }),
-    prisma.tag.create({ data: { name: 'Japan' } }),
-    prisma.tag.create({ data: { name: 'Tokyo' } }),
-    prisma.tag.create({ data: { name: 'Adventure' } }),
-    prisma.tag.create({ data: { name: 'Photography' } }),
-    prisma.tag.create({ data: { name: 'Landscape' } }),
-    prisma.tag.create({ data: { name: 'Tips' } }),
-    prisma.tag.create({ data: { name: 'Techniques' } }),
-    prisma.tag.create({ data: { name: 'History' } }),
-    prisma.tag.create({ data: { name: 'Renaissance' } }),
-    prisma.tag.create({ data: { name: 'Culture' } }),
-    prisma.tag.create({ data: { name: 'Art' } }),
+    prisma.tag.create({ data: { name: 'AI', slug: 'ai' } }),
+    prisma.tag.create({ data: { name: 'Machine Learning', slug: 'machine-learning' } }),
+    prisma.tag.create({ data: { name: 'Future', slug: 'future' } }),
+    prisma.tag.create({ data: { name: 'Technology', slug: 'technology' } }),
+    prisma.tag.create({ data: { name: 'History', slug: 'history' } }),
+    prisma.tag.create({ data: { name: 'Renaissance', slug: 'renaissance' } }),
+    prisma.tag.create({ data: { name: 'Culture', slug: 'culture' } }),
+    prisma.tag.create({ data: { name: 'Art', slug: 'art' } }),
+    prisma.tag.create({ data: { name: 'Investment', slug: 'investment' } }),
+    prisma.tag.create({ data: { name: 'Finance', slug: 'finance' } }),
   ])
 
-  console.log('✅ Tags created:', tags.length)
+  console.log('Tags created:', tags.length)
 
-  // 创建文章
   const articles = await Promise.all([
     prisma.article.create({
       data: {
@@ -92,75 +50,14 @@ async function main() {
               content: [
                 {
                   type: 'text',
-                  text: 'Artificial Intelligence is reshaping our world in unprecedented ways. From healthcare to transportation, AI is revolutionizing how we work and live.',
+                  text: 'Artificial Intelligence is reshaping our world in unprecedented ways.',
                 },
               ],
             },
           ],
         }),
         category: 'ai',
-        tags: 'AI,Machine Learning,Future,Technology',
         coverImage: 'https://images.unsplash.com/photo-1677442d019cecf8d5a594b4e1d0b5c5?w=800&h=400&fit=crop',
-        published: true,
-        authorId: user.id,
-      },
-    }),
-    prisma.article.create({
-      data: {
-        title: 'Discovering Hidden Gems in Tokyo',
-        excerpt: "A journey through Tokyo's lesser-known neighborhoods and local experiences.",
-        content: JSON.stringify({
-          type: 'doc',
-          content: [
-            {
-              type: 'heading',
-              attrs: { level: 1 },
-              content: [{ type: 'text', text: 'Discovering Hidden Gems in Tokyo' }],
-            },
-            {
-              type: 'paragraph',
-              content: [
-                {
-                  type: 'text',
-                  text: 'Tokyo is a city of contrasts, where ancient traditions meet cutting-edge technology. Beyond the famous landmarks, there are countless hidden gems waiting to be discovered.',
-                },
-              ],
-            },
-          ],
-        }),
-        category: 'travel',
-        tags: 'Travel,Japan,Tokyo,Adventure',
-        coverImage: 'https://images.unsplash.com/photo-1540959375944-7049f642e9a0?w=800&h=400&fit=crop',
-        published: true,
-        authorId: user.id,
-      },
-    }),
-    prisma.article.create({
-      data: {
-        title: 'Mastering Landscape Photography',
-        excerpt: 'Essential tips and techniques for capturing stunning landscape photographs.',
-        content: JSON.stringify({
-          type: 'doc',
-          content: [
-            {
-              type: 'heading',
-              attrs: { level: 1 },
-              content: [{ type: 'text', text: 'Mastering Landscape Photography' }],
-            },
-            {
-              type: 'paragraph',
-              content: [
-                {
-                  type: 'text',
-                  text: 'Landscape photography is about capturing the beauty of nature and telling stories through images.',
-                },
-              ],
-            },
-          ],
-        }),
-        category: 'photography',
-        tags: 'Photography,Landscape,Tips,Techniques',
-        coverImage: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
         published: true,
         authorId: user.id,
       },
@@ -189,7 +86,6 @@ async function main() {
           ],
         }),
         category: 'history',
-        tags: 'History,Renaissance,Culture,Art',
         coverImage: 'https://images.unsplash.com/photo-1578301978162-7aae4d755744?w=800&h=400&fit=crop',
         published: true,
         authorId: user.id,
@@ -197,13 +93,13 @@ async function main() {
     }),
   ])
 
-  console.log('✅ Articles created:', articles.length)
-  console.log('🎉 Database seeding completed!')
+  console.log('Articles created:', articles.length)
+  console.log('Database seeding completed!')
 }
 
 main()
   .catch(e => {
-    console.error('❌ Error seeding database:', e)
+    console.error('Error seeding database:', e)
     process.exit(1)
   })
   .finally(async () => {

@@ -2,6 +2,15 @@ import prisma from '../lib/prisma'
 import { CreateTagInput, UpdateTagInput } from '../schemas/tagSchema'
 import { NotFoundError, ConflictError } from '../utils/errors'
 
+function toSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
 /**
  * 标签服务层
  */
@@ -45,7 +54,10 @@ export class TagService {
     }
 
     const tag = await prisma.tag.create({
-      data,
+      data: {
+        name: data.name,
+        slug: toSlug(data.name),
+      },
     })
 
     return tag
@@ -68,7 +80,10 @@ export class TagService {
 
     const tag = await prisma.tag.update({
       where: { id },
-      data,
+      data: {
+        name: data.name,
+        ...(data.name ? { slug: toSlug(data.name) } : {}),
+      },
     })
 
     return tag

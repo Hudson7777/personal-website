@@ -63,13 +63,12 @@ export class AdminController {
    */
   async getStats(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const [articleCount, commentCount, categoryCount] = await Promise.all([
+      const [articleCount, commentCount] = await Promise.all([
         prisma.article.count(),
         prisma.comment.count(),
-        prisma.category.count(),
       ])
 
-      sendSuccess(res, { articleCount, commentCount, categoryCount }, 'Stats retrieved')
+      sendSuccess(res, { articleCount, commentCount }, 'Stats retrieved')
     } catch (error) {
       next(error)
     }
