@@ -3,7 +3,7 @@
  * Replace with real data from API later
  */
 
-export type ArticleCategory = 'ai' | 'history' | 'investment' | 'thoughts'
+export type ArticleCategory = 'ai' | 'history' | 'investment'
 
 export interface Article {
   id: string
@@ -11,7 +11,7 @@ export interface Article {
   excerpt?: string | null
   content: string
   category: ArticleCategory
-  tags: string[]
+  tags: Array<{ id: string; name: string; slug: string; color?: string | null }>
   coverImage?: string | null
   published?: boolean
   author: {
@@ -56,7 +56,12 @@ Artificial Intelligence is reshaping our world in unprecedented ways. From healt
 The future of AI depends on how we address these challenges today.
     `,
     category: 'ai',
-    tags: ['AI', 'Machine Learning', 'Future', 'Technology'],
+    tags: [
+      { id: '1', name: 'AI', slug: 'ai' },
+      { id: '2', name: 'Machine Learning', slug: 'machine-learning' },
+      { id: '3', name: 'Future', slug: 'future' },
+      { id: '4', name: 'Technology', slug: 'technology' },
+    ],
     coverImage: 'https://images.unsplash.com/photo-1677442d019cecf8d5a594b4e1d0b5c5?w=800&h=400&fit=crop',
     author: {
       name: 'Hudson',
@@ -95,7 +100,12 @@ Known for its underground music scene and vintage fashion stores.
 Tokyo rewards those who venture off the beaten path.
     `,
     category: 'history',
-    tags: ['Travel', 'Japan', 'Tokyo', 'Adventure'],
+    tags: [
+      { id: '5', name: 'Travel', slug: 'travel' },
+      { id: '6', name: 'Japan', slug: 'japan' },
+      { id: '7', name: 'Tokyo', slug: 'tokyo' },
+      { id: '8', name: 'Adventure', slug: 'adventure' },
+    ],
     coverImage: 'https://images.unsplash.com/photo-1540959375944-7049f642e9a0?w=800&h=400&fit=crop',
     author: {
       name: 'Hudson',
@@ -140,7 +150,12 @@ Landscape photography is about capturing the beauty of nature and telling storie
 Remember, the best camera is the one you have with you.
     `,
     category: 'ai',
-    tags: ['Photography', 'Landscape', 'Tips', 'Techniques'],
+    tags: [
+      { id: '9', name: 'Photography', slug: 'photography' },
+      { id: '10', name: 'Landscape', slug: 'landscape' },
+      { id: '11', name: 'Tips', slug: 'tips' },
+      { id: '12', name: 'Techniques', slug: 'techniques' },
+    ],
     coverImage: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=400&fit=crop',
     author: {
       name: 'Hudson',
@@ -185,7 +200,12 @@ The Renaissance was a period of extraordinary human achievement that transformed
 The Renaissance laid the foundation for the modern world.
     `,
     category: 'history',
-    tags: ['History', 'Renaissance', 'Culture', 'Art'],
+    tags: [
+      { id: '13', name: 'History', slug: 'history' },
+      { id: '14', name: 'Renaissance', slug: 'renaissance' },
+      { id: '15', name: 'Culture', slug: 'culture' },
+      { id: '16', name: 'Art', slug: 'art' },
+    ],
     coverImage: 'https://images.unsplash.com/photo-1578301978162-7aae4d755744?w=800&h=400&fit=crop',
     author: {
       name: 'Hudson',

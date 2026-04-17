@@ -18,7 +18,6 @@ const CATEGORIES: { value: ArticleCategory; label: string }[] = [
   { value: 'ai',         label: 'AI Articles' },
   { value: 'history',    label: 'History' },
   { value: 'investment', label: 'Investment' },
-  { value: 'thoughts',   label: 'Thoughts' },
 ]
 
 // ─── TipTap Toolbar ──────────────────────────────────────────────
@@ -110,7 +109,7 @@ export default function AdminArticleEditor() {
         if (!article) { setError('Article not found'); return }
         setTitle(article.title)
         setCategory(article.category)
-        setTags(Array.isArray(article.tags) ? article.tags.join(', ') : '')
+        setTags(Array.isArray(article.tags) ? article.tags.map(t => t.name).join(', ') : '')
         setExcerpt(article.excerpt || '')
         setCoverImage(article.coverImage || '')
         setPublished(article.published ?? false)

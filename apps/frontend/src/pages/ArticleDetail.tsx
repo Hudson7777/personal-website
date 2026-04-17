@@ -211,8 +211,8 @@ export default function ArticleDetail() {
               <div className="py-6 border-t border-border">
                 <div className="flex flex-wrap gap-2">
                   {article.tags.map(tag => (
-                    <Badge key={tag} variant="secondary" size="sm">
-                      #{tag}
+                    <Badge key={tag.id} variant="secondary" size="sm">
+                      #{tag.name}
                     </Badge>
                   ))}
                 </div>
