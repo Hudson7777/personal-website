@@ -18,6 +18,10 @@ import AdminArticleEditor from './pages/AdminArticleEditor'
 import Search from './pages/Search'
 import About from './pages/About'
 import Thoughts from './pages/Thoughts'
+import AlbumDetail from './pages/AlbumDetail'
+import AdminPhotography from './pages/AdminPhotography'
+import AdminAlbumEditor from './pages/AdminAlbumEditor'
+import AdminAlbumPhotos from './pages/AdminAlbumPhotos'
 
 function App() {
   return (
@@ -34,7 +38,7 @@ function App() {
             <Route path="/travel" element={<Travel />} />
             <Route path="/travel/:id" element={<ArticleDetail />} />
             <Route path="/photography" element={<Photography />} />
-            <Route path="/photography/:id" element={<ArticleDetail />} />
+            <Route path="/photography/:albumId" element={<AlbumDetail />} />
             <Route path="/about" element={<About />} />
             <Route path="/thoughts" element={<Thoughts />} />
             <Route path="/thoughts/:id" element={<ArticleDetail />} />
@@ -55,6 +59,10 @@ function App() {
             <Route path="/admin/articles/new" element={<AdminArticleEditor />} />
             <Route path="/admin/articles/:id/edit" element={<AdminArticleEditor />} />
             <Route path="/admin/comments" element={<AdminComments />} />
+            <Route path="/admin/photography" element={<AdminPhotography />} />
+            <Route path="/admin/photography/new" element={<AdminAlbumEditor />} />
+            <Route path="/admin/photography/:id/edit" element={<AdminAlbumEditor />} />
+            <Route path="/admin/photography/:id/photos" element={<AdminAlbumPhotos />} />
           </Route>
         </Routes>
       </Router>
