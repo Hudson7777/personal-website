@@ -57,3 +57,7 @@ prisma/migrations/
 # Local uploads
 public/uploads/
 .worktrees/
+
+# Tool directories
+.superpowers/
+.claude/

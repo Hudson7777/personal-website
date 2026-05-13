@@ -28,7 +28,6 @@ export default function Layout() {
     { path: '/about',       label: 'About Me' },
     { path: '/articles',    label: 'Articles' },
     { path: '/thoughts',    label: 'Thoughts' },
-    { path: '/travel',      label: 'Travel' },
     { path: '/photography', label: 'Photography' },
   ]
 

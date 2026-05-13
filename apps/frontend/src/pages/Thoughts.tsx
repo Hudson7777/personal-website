@@ -117,9 +117,9 @@ export default function Thoughts() {
               </div>
 
               {/* Timeline entries */}
-              <div className="relative pl-6">
+              <div className="relative pl-10">
                 {/* Vertical line */}
-                <div className="absolute left-0 top-2 bottom-2 w-px bg-border" />
+                <div className="absolute left-3 top-2 bottom-2 w-px bg-border" />
 
                 <div className="space-y-8">
                   {grouped[year].map(thought => {
@@ -127,7 +127,7 @@ export default function Thoughts() {
                     return (
                       <div key={thought.id} className="relative reveal">
                         {/* Timeline dot */}
-                        <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-accent/60 ring-2 ring-background" />
+                        <div className="absolute -left-8 top-1.5 w-2 h-2 rounded-full bg-accent/60 ring-2 ring-background" />
 
                         <div className="flex items-start gap-4">
                           {/* Date */}
@@ -141,11 +141,19 @@ export default function Thoughts() {
                               to={`/thoughts/${thought.id}`}
                               className="group block"
                             >
-                              <h3 className="text-base font-medium text-foreground group-hover:text-accent transition-colors duration-base leading-snug mb-1">
-                                {thought.title}
-                              </h3>
-                              {thought.excerpt && (
-                                <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                              {thought.title ? (
+                                <>
+                                  <h3 className="text-base font-medium text-foreground group-hover:text-accent transition-colors duration-base leading-snug mb-1">
+                                    {thought.title}
+                                  </h3>
+                                  {thought.excerpt && (
+                                    <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                                      {thought.excerpt}
+                                    </p>
+                                  )}
+                                </>
+                              ) : (
+                                <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed group-hover:text-accent/80 transition-colors duration-base">
                                   {thought.excerpt}
                                 </p>
                               )}

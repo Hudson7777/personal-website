@@ -5,15 +5,15 @@ import Button from '@/components/Button'
 
 interface Stats {
   articles: number
-  comments: number
-  categories: number
+  thoughts: number
+  albums: number
 }
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<Stats>({
     articles: 0,
-    comments: 0,
-    categories: 0,
+    thoughts: 0,
+    albums: 0,
   })
   const [isLoading, setIsLoading] = useState(true)
 
@@ -22,8 +22,8 @@ export default function AdminDashboard() {
       try {
         setIsLoading(true)
         const statsRes = await api.get('/admin/stats')
-        const { articleCount, commentCount, categoryCount } = statsRes.data.data
-        setStats({ articles: articleCount, comments: commentCount, categories: categoryCount })
+        const { articleCount, thoughtCount, albumCount } = statsRes.data.data
+        setStats({ articles: articleCount, thoughts: thoughtCount, albums: albumCount })
       } catch (error) {
         console.error('Failed to fetch stats:', error)
       } finally {
@@ -56,8 +56,8 @@ export default function AdminDashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
         <StatCard title="Articles" value={stats.articles} icon="📝" />
-        <StatCard title="Comments" value={stats.comments} icon="💬" />
-        <StatCard title="Categories" value={stats.categories} icon="📂" />
+        <StatCard title="Thoughts" value={stats.thoughts} icon="💭" />
+        <StatCard title="Albums" value={stats.albums} icon="📷" />
       </div>
 
       {/* Quick Actions */}

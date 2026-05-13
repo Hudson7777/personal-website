@@ -26,7 +26,10 @@ export class ArticleService {
   async getArticles(query: QueryArticlesInput) {
     const { page, limit, category, published, search, sort } = query
 
-    const where: any = {}
+    const where: any = {
+      // thoughts are managed separately via /api/thoughts
+      NOT: { category: 'thoughts' },
+    }
 
     if (category) {
       where.category = category
