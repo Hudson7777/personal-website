@@ -1,8 +1,9 @@
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import DOMPurify from 'dompurify'
+import { marked } from 'marked'
 import { useArticle } from '@/hooks/useArticle'
-import { Article } from '@/data/mockArticles'
+import { Article } from '@shared/types'
 import articleService from '@/services/articleService'
 import { commentService, CommentTree } from '@/services/commentService'
 import Container from '@/components/Container'
@@ -203,7 +204,7 @@ export default function ArticleDetail() {
                          prose-pre:bg-sage-900 prose-pre:text-sage-50
                          prose-blockquote:border-l-accent prose-blockquote:text-muted-foreground
                          prose-img:rounded-xl prose-img:shadow-md"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content) }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(article.content) as string) }}
             />
 
             {/* Tags */}

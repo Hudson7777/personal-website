@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Article } from '@/data/mockArticles'
+import { Article } from '@shared/types'
 import Card, { CardBody } from './Card'
 import Badge, { BadgeVariant } from './Badge'
 import Avatar from './Avatar'

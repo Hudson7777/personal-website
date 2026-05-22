@@ -1,5 +1,5 @@
 import React from 'react'
-import { Article } from '@/data/mockArticles'
+import { Article } from '@shared/types'
 import ArticleCard from './ArticleCard'
 import Grid from './Grid'
 

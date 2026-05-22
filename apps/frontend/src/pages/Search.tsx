@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Article } from '@/data/mockArticles'
+import { Article } from '@shared/types'
 import Container from '@/components/Container'
 import Section from '@/components/Section'
 import ArticleGrid from '@/components/ArticleGrid'

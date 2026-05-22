@@ -4,7 +4,7 @@
  */
 
 import api from '@/lib/api'
-import { Article, ArticleCategory, computeReadTime } from '@/data/mockArticles'
+import { Article, ArticleCategory, computeReadTime } from '@shared/types'
 
 interface ApiResponse<T> {
   success: boolean

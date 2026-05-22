@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Article, ArticleCategory } from '@/data/mockArticles'
+import { Article, ArticleCategory } from '@shared/types'
 import articleService from '@/services/articleService'
 
 interface UseArticlesOptions {

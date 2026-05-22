@@ -1,35 +1,9 @@
 /**
- * Mock Articles Data
- * Replace with real data from API later
+ * Mock article data for local development fallback.
+ * Article types are defined in packages/shared/src/types.ts
  */
 
-export type ArticleCategory = 'ai' | 'history' | 'investment'
-
-export interface Article {
-  id: string
-  title: string
-  excerpt?: string | null
-  content: string
-  category: ArticleCategory
-  tags: Array<{ id: string; name: string; slug: string; color?: string | null }>
-  coverImage?: string | null
-  published?: boolean
-  author: {
-    id?: string
-    name: string
-    avatar?: string | null
-  }
-  createdAt: string
-  updatedAt: string
-  readTime?: number
-  commentCount?: number
-}
-
-export const computeReadTime = (content: string): number => {
-  const text = content.replace(/<[^>]*>/g, '').replace(/[{}\[\]",:]/g, ' ')
-  const words = text.split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.ceil(words / 200))
-}
+import { Article, ArticleCategory } from '@shared/types'
 
 export const mockArticles: Article[] = [
   {

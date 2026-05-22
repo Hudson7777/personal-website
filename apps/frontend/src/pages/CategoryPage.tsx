@@ -1,5 +1,5 @@
 import { useArticles } from '@/hooks/useArticles'
-import { ArticleCategory } from '@/data/mockArticles'
+import { ArticleCategory } from '@shared/types'
 import Section from '@/components/Section'
 import Container from '@/components/Container'
 import ArticleGrid from '@/components/ArticleGrid'

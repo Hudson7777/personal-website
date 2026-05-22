@@ -9,7 +9,6 @@ import prisma from './lib/prisma'
 import { AppError } from './utils/errors'
 import articlesRouter from './routes/articles'
 import authRouter from './routes/auth'
-import categoriesRouter from './routes/categories'
 import tagsRouter from './routes/tags'
 import uploadRouter from './routes/upload'
 import seoRouter from './routes/seo'
@@ -80,7 +79,6 @@ app.get('/api/health', (req: Request, res: Response) => {
 // Routes
 app.use('/api/auth', authRouter)
 app.use('/api/articles', articlesRouter)
-app.use('/api/categories', categoriesRouter)
 app.use('/api/tags', tagsRouter)
 app.use('/api/upload', uploadRouter)
 app.use('/api/admin', adminRouter)

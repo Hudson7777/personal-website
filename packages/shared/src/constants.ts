@@ -1,16 +1,14 @@
-// Article categories
+// Article categories — matches backend Zod enum in articleSchema.ts
 export const ARTICLE_CATEGORIES = {
   AI: 'ai',
-  TRAVEL: 'travel',
-  PHOTOGRAPHY: 'photography',
   HISTORY: 'history',
+  INVESTMENT: 'investment',
 } as const
 
 export const CATEGORY_LABELS = {
-  ai: 'AI Articles',
-  travel: 'Travel',
-  photography: 'Photography',
+  ai: 'AI',
   history: 'History',
+  investment: 'Investment',
 } as const
 
 // Pagination

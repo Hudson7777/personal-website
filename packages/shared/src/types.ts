@@ -7,44 +7,33 @@ export interface User {
   updatedAt: Date
 }
 
-// Article types
-export type ArticleCategory = 'ai' | 'travel' | 'photography' | 'history'
+// Article types — reflects actual API response shape
+export type ArticleCategory = 'ai' | 'history' | 'investment'
 
 export interface Article {
   id: string
   title: string
-  content: any // TipTap JSON content
+  excerpt?: string | null
+  content: string
   category: ArticleCategory
-  tags: string[]
-  excerpt?: string
-  coverImage?: string
-  published: boolean
-  createdAt: Date
-  updatedAt: Date
-  authorId: string
-}
-
-export interface CreateArticleInput {
-  title: string
-  content: any
-  category: ArticleCategory
-  tags: string[]
-  excerpt?: string
-  coverImage?: string
+  tags: Array<{ id: string; name: string; slug: string; color?: string | null }>
+  coverImage?: string | null
   published?: boolean
+  author: { id?: string; name: string; avatar?: string | null }
+  createdAt: string
+  updatedAt: string
+  readTime?: number
+  commentCount?: number
 }
 
-export interface UpdateArticleInput {
-  title?: string
-  content?: any
-  category?: ArticleCategory
-  tags?: string[]
-  excerpt?: string
-  coverImage?: string
-  published?: boolean
+// Read time calculation (200 wpm, strips HTML/JSON chars)
+export const computeReadTime = (content: string): number => {
+  const text = content.replace(/<[^>]*>/g, '').replace(/[{}\[\]",:]/g, ' ')
+  const words = text.split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.ceil(words / 200))
 }
 
-// API Response types
+// API response envelope
 export interface ApiResponse<T = any> {
   success: boolean
   data?: T
@@ -52,8 +41,9 @@ export interface ApiResponse<T = any> {
   error?: string
 }
 
+// Paginated response — matches sendPaginated() in backend utils/response.ts
 export interface PaginatedResponse<T> {
-  data: T[]
+  items: T[]
   total: number
   page: number
   limit: number

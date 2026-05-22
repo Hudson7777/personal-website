@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Article } from '@/data/mockArticles'
+import { Article } from '@shared/types'
 import articleService from '@/services/articleService'
 
 export const useArticle = (id: string | undefined) => {

@@ -9,7 +9,7 @@ import { common, createLowlight } from 'lowlight'
 import api from '@/lib/api'
 import articleService from '@/services/articleService'
 import { useToast } from '@/hooks/useToast'
-import { ArticleCategory } from '@/data/mockArticles'
+import { ArticleCategory } from '@shared/types'
 import Button from '@/components/Button'
 
 interface Tag {
