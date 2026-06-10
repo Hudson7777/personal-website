@@ -31,35 +31,28 @@ class CommentService {
             avatar: true,
           },
         },
-        replies: {
-          include: {
-            author: {
-              select: {
-                id: true,
-                name: true,
-                avatar: true,
-              },
-            },
-          },
-        },
       },
       orderBy: { createdAt: 'asc' },
     })
 
-    // Build tree structure - only return top-level comments
-    return comments
-      .filter(comment => !comment.parentId)
-      .map(comment => this.buildCommentTree(comment as any))
-  }
-
-  /**
-   * 递归构建评论树
-   */
-  private buildCommentTree(comment: CommentWithAuthor): CommentTree {
-    return {
-      ...comment,
-      replies: (comment.replies || []).map(reply => this.buildCommentTree(reply as any)),
+    // Group by parentId, then build the tree recursively so replies
+    // at any depth are included
+    const byParent = new Map<string | null, CommentWithAuthor[]>()
+    for (const comment of comments) {
+      const group = byParent.get(comment.parentId)
+      if (group) {
+        group.push(comment)
+      } else {
+        byParent.set(comment.parentId, [comment])
+      }
     }
+
+    const buildTree = (comment: CommentWithAuthor): CommentTree => ({
+      ...comment,
+      replies: (byParent.get(comment.id) || []).map(buildTree),
+    })
+
+    return (byParent.get(null) || []).map(buildTree)
   }
 
   /**

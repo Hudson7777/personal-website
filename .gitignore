@@ -51,11 +51,11 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 
-# Prisma
-prisma/migrations/
-
 # Local uploads
 public/uploads/
+
+# Content migration backups
+apps/backend/backups/
 .worktrees/
 
 # Tool directories

@@ -6,8 +6,10 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Migrations must bypass the PgBouncer pooler (advisory locks need a direct connection)
+  directUrl = env("DIRECT_URL")
 }
 
 model User {

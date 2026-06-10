@@ -1,7 +1,6 @@
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import DOMPurify from 'dompurify'
-import { marked } from 'marked'
 import { useArticle } from '@/hooks/useArticle'
 import { Article } from '@shared/types'
 import articleService from '@/services/articleService'
@@ -204,7 +203,7 @@ export default function ArticleDetail() {
                          prose-pre:bg-sage-900 prose-pre:text-sage-50
                          prose-blockquote:border-l-accent prose-blockquote:text-muted-foreground
                          prose-img:rounded-xl prose-img:shadow-md"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(article.content) as string) }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content) }}
             />
 
             {/* Tags */}

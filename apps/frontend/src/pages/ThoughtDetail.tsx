@@ -13,33 +13,6 @@ function formatDate(dateStr: string): string {
   })
 }
 
-function renderContent(content: string): string {
-  // content may be TipTap JSON or HTML string
-  try {
-    const parsed = JSON.parse(content)
-    // If it's TipTap JSON, extract text nodes as simple HTML
-    // For now return as-is if it's not a string we can render
-    if (parsed && typeof parsed === 'object') {
-      // TipTap JSON — we don't have the editor here, render as plain text
-      const extractText = (node: any): string => {
-        if (node.type === 'text') return node.text || ''
-        if (node.type === 'hardBreak') return '<br>'
-        if (node.type === 'paragraph') return `<p>${(node.content || []).map(extractText).join('')}</p>`
-        if (node.type === 'bulletList') return `<ul>${(node.content || []).map(extractText).join('')}</ul>`
-        if (node.type === 'listItem') return `<li>${(node.content || []).map(extractText).join('')}</li>`
-        if (node.type === 'blockquote') return `<blockquote>${(node.content || []).map(extractText).join('')}</blockquote>`
-        if (node.marks?.some((m: any) => m.type === 'bold')) return `<strong>${node.text || ''}</strong>`
-        if (node.content) return (node.content || []).map(extractText).join('')
-        return node.text || ''
-      }
-      return (parsed.content || []).map(extractText).join('')
-    }
-  } catch {
-    // not JSON, treat as HTML
-  }
-  return content
-}
-
 export default function ThoughtDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -83,7 +56,7 @@ export default function ThoughtDetail() {
     )
   }
 
-  const html = DOMPurify.sanitize(renderContent(thought.content))
+  const html = DOMPurify.sanitize(thought.content)
 
   return (
     <div>

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
-import jwt from 'jsonwebtoken'
+import { verifyAccessToken } from '../utils/jwt'
 import { sendError } from '../utils/response'
 
 export interface AuthRequest extends Request {
@@ -16,13 +16,13 @@ export const authMiddleware = (req: AuthRequest, res: Response, next: NextFuncti
     return sendError(res, 'Unauthorized', 'No token provided', 401)
   }
 
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret')
-    req.user = decoded as any
-    return next()
-  } catch (error) {
+  const payload = verifyAccessToken(token)
+  if (!payload) {
     return sendError(res, 'Unauthorized', 'Invalid token', 401)
   }
+
+  req.user = payload
+  return next()
 }
 
 export const adminMiddleware = (req: AuthRequest, res: Response, next: NextFunction) => {

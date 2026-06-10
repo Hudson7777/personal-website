@@ -67,7 +67,7 @@ packages/
 
 ## 数据模型
 - User：id、email、password、name、bio、avatar
-- Article：title、content（TipTap JSON字符串）、category（ai/travel/photography/history/investment）、tags（逗号分隔字符串）、excerpt、coverImage、published
+- Article：title、content（HTML 字符串，TipTap getHTML() 产出）、category（ai/travel/photography/history/investment）、tags（Tag 关联表，多对多）、excerpt、coverImage、published
 - Comment：content、parentId（支持嵌套回复）
 
 ## 开发命令
@@ -91,7 +91,7 @@ cd apps/backend && pnpm db:init-admin    # 初始化管理员账号
 ## 架构说明
 - Monorepo 结构：pnpm workspaces + Turborepo 编排构建顺序（backend build 依赖 database build）
 - 认证：JWT + bcryptjs，后端 `authMiddleware` + `adminMiddleware` 保护写操作路由
-- 内容管理：TipTap 富文本编辑器，内容以 JSON 字符串存入数据库
+- 内容管理：TipTap 富文本编辑器，内容统一以 HTML 字符串存入数据库（渲染端 DOMPurify 净化）
 - 文章分类：ai、travel、photography、history、investment
 - 部署：Railway（backend）+ Vercel（frontend），配置见 railway.json 和 vercel.json
 

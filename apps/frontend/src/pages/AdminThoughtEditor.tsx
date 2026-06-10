@@ -72,13 +72,7 @@ export default function AdminThoughtEditor() {
         setPublished(t.published || false)
         setSelectedTagIds(t.tags?.map((tag: Tag) => tag.id) || [])
         if (editor && t.content) {
-          // content might be HTML string or TipTap JSON
-          try {
-            const parsed = JSON.parse(t.content)
-            editor.commands.setContent(parsed)
-          } catch {
-            editor.commands.setContent(t.content)
-          }
+          editor.commands.setContent(t.content)
         }
       })
       .catch(err => toast.error(err instanceof Error ? err.message : 'Failed to load'))
@@ -109,7 +103,7 @@ export default function AdminThoughtEditor() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editor) return
-    const content = JSON.stringify(editor.getJSON())
+    const content = editor.getHTML()
     if (!content || editor.isEmpty) {
       toast.error('请填写内容')
       return
