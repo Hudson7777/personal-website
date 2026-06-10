@@ -18,6 +18,17 @@ import thoughtsRouter from './routes/thoughts'
 
 dotenv.config()
 
+// Fail fast on missing required configuration
+const requiredEnvs = ['DATABASE_URL', 'JWT_SECRET', 'JWT_REFRESH_SECRET', 'ADMIN_EMAILS']
+if (process.env.NODE_ENV === 'production') {
+  requiredEnvs.push('CORS_ORIGIN')
+}
+const missingEnvs = requiredEnvs.filter(key => !process.env[key])
+if (missingEnvs.length > 0) {
+  console.error(`❌ Missing required environment variables: ${missingEnvs.join(', ')}`)
+  process.exit(1)
+}
+
 const app = express()
 const PORT = process.env.PORT || 3001
 

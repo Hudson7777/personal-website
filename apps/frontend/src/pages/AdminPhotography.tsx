@@ -19,6 +19,7 @@ interface AlbumRow {
 export default function AdminPhotography() {
   const [albums, setAlbums] = useState<AlbumRow[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [pendingId, setPendingId] = useState<string | null>(null)
   const toast = useToast()
 
   useEffect(() => { fetchAlbums() }, [])
@@ -36,13 +37,17 @@ export default function AdminPhotography() {
   }
 
   const handleDelete = async (id: string) => {
+    if (pendingId) return
     if (!confirm('确认删除这个相册？相册内所有照片将一并删除。')) return
     try {
+      setPendingId(id)
       await api.delete(`/albums/${id}`)
       setAlbums(prev => prev.filter(a => a.id !== id))
       toast.success('相册已删除')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to delete album')
+    } finally {
+      setPendingId(null)
     }
   }
 

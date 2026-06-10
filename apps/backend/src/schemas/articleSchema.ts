@@ -8,7 +8,12 @@ export const createArticleSchema = z.object({
   content: z.string().min(1, 'Content is required'),
   category: ArticleCategory,
   excerpt: z.string().optional().nullable(),
-  coverImage: z.string().url('Invalid cover image URL').optional().nullable(),
+  coverImage: z
+    .string()
+    .url('Invalid cover image URL')
+    .or(z.string().startsWith('/uploads/', 'Cover image must be a URL or an /uploads/ path'))
+    .optional()
+    .nullable(),
   tagIds: z.array(z.string()).optional().default([]),
   published: z.boolean().optional().default(false),
 })

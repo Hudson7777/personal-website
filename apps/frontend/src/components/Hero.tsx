@@ -1,7 +1,7 @@
 import React from 'react'
 import Avatar from './Avatar'
 import SocialLinks, { SocialLink, socialIcons } from './SocialLinks'
-import { Profile } from '@/data/mockProfile'
+import { Profile } from '@/data/profile'
 
 interface HeroProps {
   profile: Profile

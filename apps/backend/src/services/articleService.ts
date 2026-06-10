@@ -2,10 +2,11 @@ import prisma from '../lib/prisma'
 import { CreateArticleInput, UpdateArticleInput, QueryArticlesInput } from '../schemas/articleSchema'
 import { NotFoundError } from '../utils/errors'
 
+// Keep in sync with computeReadTime in packages/shared/src/types.ts (200 wpm)
 function calculateReadTime(content: string): number {
   const text = content.replace(/<[^>]*>/g, '').replace(/[{}\[\]",:]/g, ' ')
   const words = text.split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.ceil(words / 300))
+  return Math.max(1, Math.ceil(words / 200))
 }
 
 function mapArticleTags(article: any) {
@@ -26,10 +27,7 @@ export class ArticleService {
   async getArticles(query: QueryArticlesInput) {
     const { page, limit, category, published, search, sort } = query
 
-    const where: any = {
-      // thoughts are managed separately via /api/thoughts
-      NOT: { category: 'thoughts' },
-    }
+    const where: any = {}
 
     if (category) {
       where.category = category
@@ -41,9 +39,9 @@ export class ArticleService {
 
     if (search) {
       where.OR = [
-        { title: { contains: search } },
-        { excerpt: { contains: search } },
-        { content: { contains: search } },
+        { title: { contains: search, mode: 'insensitive' } },
+        { excerpt: { contains: search, mode: 'insensitive' } },
+        { content: { contains: search, mode: 'insensitive' } },
       ]
     }
 

@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express'
 import bcryptjs from 'bcryptjs'
-import prisma from '../lib/prisma'
+import { userService } from '../services/userService'
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../utils/jwt'
+import { isAdminEmail } from '../utils/adminEmails'
 import { sendSuccess, sendError } from '../utils/response'
 import { AuthRequest } from '../middleware/auth'
 
@@ -20,15 +21,12 @@ export class AuthController {
       }
 
       // Check if email is in admin list
-      const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim())
-      if (!adminEmails.includes(email)) {
+      if (!isAdminEmail(email)) {
         return sendError(res, 'Unauthorized', 'Invalid credentials', 401)
       }
 
       // Find user
-      const user = await prisma.user.findUnique({
-        where: { email },
-      })
+      const user = await userService.findByEmail(email)
 
       if (!user) {
         return sendError(res, 'Unauthorized', 'Invalid credentials', 401)
@@ -119,10 +117,7 @@ export class AuthController {
       const userId = req.user?.id
       if (!userId) return sendError(res, 'Unauthorized', 'Not authenticated', 401)
 
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { id: true, email: true, name: true, bio: true, avatar: true, createdAt: true },
-      })
+      const user = await userService.getProfile(userId)
 
       if (!user) return sendError(res, 'Not Found', 'User not found', 404)
       sendSuccess(res, user, 'Profile retrieved')
@@ -142,14 +137,10 @@ export class AuthController {
 
       const { name, bio, avatar } = req.body
 
-      const updated = await prisma.user.update({
-        where: { id: userId },
-        data: {
-          ...(name  !== undefined && { name }),
-          ...(bio   !== undefined && { bio }),
-          ...(avatar !== undefined && { avatar }),
-        },
-        select: { id: true, email: true, name: true, bio: true, avatar: true },
+      const updated = await userService.updateProfile(userId, {
+        ...(name !== undefined && { name }),
+        ...(bio !== undefined && { bio }),
+        ...(avatar !== undefined && { avatar }),
       })
 
       sendSuccess(res, updated, 'Profile updated')

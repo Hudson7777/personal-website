@@ -32,12 +32,7 @@ export default function Search() {
       const res = await api.get('/articles', {
         params: { search: q.trim(), published: true, limit: 50 },
       })
-      const items = (res.data.data.items || []).map((a: Article) => ({
-        ...a,
-        readTime: Math.max(1, Math.ceil(
-          (a.content || '').replace(/<[^>]*>/g, '').split(/\s+/).filter(Boolean).length / 200
-        )),
-      }))
+      const items: Article[] = res.data.data.items || []
       setResults(items)
       setTotal(res.data.data.total || items.length)
     } catch {

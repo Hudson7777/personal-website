@@ -1,6 +1,6 @@
 /**
- * Mock Profile Data
- * Replace with real data from API later
+ * Static profile data (site owner info)
+ * 个人简介/兴趣是站点的静态配置——修改这里然后重新部署即可更新首页和 About 页
  */
 
 export interface Profile {
@@ -18,7 +18,7 @@ export interface Profile {
   }>
 }
 
-export const mockProfile: Profile = {
+export const profile: Profile = {
   name: '浩然',
   title: 'Fullstack Software Engineer',
   bio: '本科计算机视觉，研究生人机交互，入职后前端转数据，被动实现了全栈梦想。对AI保持持续的热情，热爱历史人文、solo旅行、摄影和研究股市。',
@@ -54,7 +54,7 @@ export interface Interest {
   slug: string
 }
 
-export const mockInterests: Interest[] = [
+export const interests: Interest[] = [
   {
     id: '1',
     title: 'Articles',

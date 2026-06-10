@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { verifyAccessToken } from '../utils/jwt'
+import { isAdminEmail } from '../utils/adminEmails'
 import { sendError } from '../utils/response'
 
 export interface AuthRequest extends Request {
@@ -30,8 +31,7 @@ export const adminMiddleware = (req: AuthRequest, res: Response, next: NextFunct
     return sendError(res, 'Unauthorized', 'No token provided', 401)
   }
 
-  const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(email => email.trim())
-  if (!adminEmails.includes(req.user.email)) {
+  if (!isAdminEmail(req.user.email)) {
     return sendError(res, 'Forbidden', 'Admin access required', 403)
   }
 

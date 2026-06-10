@@ -16,6 +16,7 @@ interface Article {
 export default function AdminArticles() {
   const [articles, setArticles] = useState<Article[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [pendingId, setPendingId] = useState<string | null>(null)
   const toast = useToast()
 
   useEffect(() => {
@@ -35,23 +36,31 @@ export default function AdminArticles() {
   }
 
   const handleDelete = async (id: string) => {
+    if (pendingId) return
     if (!confirm('Are you sure you want to delete this article?')) return
     try {
+      setPendingId(id)
       await api.delete(`/articles/${id}`)
       setArticles(articles.filter(a => a.id !== id))
       toast.success('Article deleted successfully')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to delete article')
+    } finally {
+      setPendingId(null)
     }
   }
 
   const handleTogglePublish = async (id: string, published: boolean) => {
+    if (pendingId) return
     try {
+      setPendingId(id)
       await api.put(`/articles/${id}`, { published: !published })
       setArticles(articles.map(a => (a.id === id ? { ...a, published: !published } : a)))
       toast.success(published ? 'Article unpublished' : 'Article published')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update article')
+    } finally {
+      setPendingId(null)
     }
   }
 

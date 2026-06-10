@@ -19,9 +19,12 @@ export default function CommentForm({
   const { accessToken } = useAuthStore()
   const [content, setContent] = useState('')
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const busy = isLoading || isSubmitting
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (busy) return
     setError('')
 
     if (!content.trim()) {
@@ -30,11 +33,14 @@ export default function CommentForm({
     }
 
     try {
+      setIsSubmitting(true)
       await onSubmit(content)
       setContent('')
       onCancelReply?.()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to post comment')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -75,7 +81,7 @@ export default function CommentForm({
           placeholder="Share your thoughts..."
           className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent resize-none"
           rows={4}
-          disabled={isLoading}
+          disabled={busy}
         />
       </div>
 
@@ -91,13 +97,13 @@ export default function CommentForm({
             type="button"
             variant="secondary"
             onClick={onCancelReply}
-            disabled={isLoading}
+            disabled={busy}
           >
             Cancel
           </Button>
         )}
-        <Button type="submit" disabled={isLoading || !content.trim()}>
-          {isLoading ? 'Posting...' : 'Post Comment'}
+        <Button type="submit" disabled={busy || !content.trim()}>
+          {busy ? 'Posting...' : 'Post Comment'}
         </Button>
       </div>
     </form>

@@ -1,11 +1,15 @@
 import { z } from 'zod'
 
+const imageUrl = z
+  .string()
+  .url('Invalid image URL')
+  .or(z.string().startsWith('/uploads/', 'Image must be a URL or an /uploads/ path'))
+
 export const createAlbumSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   subtitle: z.string().optional(),
   location: z.string().min(1, 'Location is required'),
   description: z.string().optional(),
-  coverImage: z.string().url('Invalid cover image URL').optional(),
   date: z.coerce.date(),
   published: z.boolean().default(false),
   sortOrder: z.coerce.number().int().min(0).default(0),
@@ -36,7 +40,7 @@ export const reorderPhotosSchema = z.object({
 export type ReorderPhotosInput = z.infer<typeof reorderPhotosSchema>
 
 export const setCoverSchema = z.object({
-  photoUrl: z.string().url(),
+  photoUrl: imageUrl,
 })
 
 export type SetCoverInput = z.infer<typeof setCoverSchema>

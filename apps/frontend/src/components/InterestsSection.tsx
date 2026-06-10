@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Interest } from '@/data/mockProfile'
+import { Interest } from '@/data/profile'
 
 interface InterestsSectionProps {
   interests: Interest[]

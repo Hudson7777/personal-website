@@ -1,5 +1,5 @@
-import prisma from '../lib/prisma'
 import { Request, Response, NextFunction } from 'express'
+import { seoService } from '../services/seoService'
 
 
 
@@ -14,15 +14,7 @@ export class SEOController {
       const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5173'
 
       // Get all published articles
-      const articles = await prisma.article.findMany({
-        where: { published: true },
-        select: {
-          id: true,
-          category: true,
-          updatedAt: true,
-        },
-        orderBy: { updatedAt: 'desc' },
-      })
+      const articles = await seoService.getPublishedArticles()
 
       // Build sitemap XML
       let sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -58,11 +50,7 @@ export class SEOController {
       }
 
       // Add album detail pages
-      const albums = await prisma.album.findMany({
-        where: { published: true },
-        select: { id: true, updatedAt: true },
-        orderBy: { updatedAt: 'desc' },
-      })
+      const albums = await seoService.getPublishedAlbums()
 
       for (const album of albums) {
         sitemap += '  <url>\n'

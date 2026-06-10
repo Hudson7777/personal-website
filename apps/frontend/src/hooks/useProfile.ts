@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react'
-import { Profile, mockProfile, Interest, mockInterests } from '@/data/mockProfile'
+import { Profile, profile, Interest, interests } from '@/data/profile'
 
 export interface UseProfileReturn {
   profile: Profile | null
@@ -8,28 +7,7 @@ export interface UseProfileReturn {
   error: string | null
 }
 
+// Profile 是站点静态配置（见 src/data/profile.ts），保留 hook 形状以便未来切换为 API
 export const useProfile = (): UseProfileReturn => {
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [interests, setInterests] = useState<Interest[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        setIsLoading(true)
-        setError(null)
-        setProfile(mockProfile)
-        setInterests(mockInterests)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch profile')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchProfile()
-  }, [])
-
-  return { profile, interests, isLoading, error }
+  return { profile, interests, isLoading: false, error: null }
 }

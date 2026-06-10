@@ -32,6 +32,7 @@ function formatDate(dateStr: string): string {
 export default function AdminThoughts() {
   const [thoughts, setThoughts] = useState<ThoughtRow[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [pendingId, setPendingId] = useState<string | null>(null)
   const toast = useToast()
 
   useEffect(() => { fetchThoughts() }, [])
@@ -49,23 +50,31 @@ export default function AdminThoughts() {
   }
 
   const handleDelete = async (id: string) => {
+    if (pendingId) return
     if (!confirm('确认删除这条随想？')) return
     try {
+      setPendingId(id)
       await api.delete(`/thoughts/${id}`)
       setThoughts(prev => prev.filter(t => t.id !== id))
       toast.success('随想已删除')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to delete')
+    } finally {
+      setPendingId(null)
     }
   }
 
   const handleTogglePublish = async (id: string, published: boolean) => {
+    if (pendingId) return
     try {
+      setPendingId(id)
       await api.put(`/thoughts/${id}`, { published: !published })
       setThoughts(prev => prev.map(t => t.id === id ? { ...t, published: !published } : t))
       toast.success(published ? '已取消发布' : '已发布')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update')
+    } finally {
+      setPendingId(null)
     }
   }
 

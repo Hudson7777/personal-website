@@ -3,12 +3,21 @@ import { CreateAlbumInput, UpdateAlbumInput, UpdatePhotoInput } from '../schemas
 import { NotFoundError, ValidationError } from '../utils/errors'
 import { deleteUploadedFile } from '../middleware/upload'
 
+// 封面在数据库里是 coverPhotoId 外键，对外 API 仍暴露 coverImage（URL 字符串）
+function mapCoverImage<T extends { coverPhoto?: { url: string } | null }>(album: T) {
+  const { coverPhoto, ...rest } = album
+  return { ...rest, coverImage: coverPhoto?.url ?? null }
+}
+
+const coverPhotoInclude = { coverPhoto: { select: { url: true } } }
+
 export class AlbumService {
   async getPublishedAlbums() {
     const albums = await prisma.album.findMany({
       where: { published: true },
       orderBy: { sortOrder: 'asc' },
       include: {
+        ...coverPhotoInclude,
         _count: {
           select: { photos: true },
         },
@@ -26,7 +35,7 @@ export class AlbumService {
     })
 
     return albums.map((album) => ({
-      ...album,
+      ...mapCoverImage(album),
       photoCount: album._count.photos,
       previewPhotos: album.photos,
       _count: undefined,
@@ -38,6 +47,7 @@ export class AlbumService {
     const album = await prisma.album.findUnique({
       where: { id },
       include: {
+        ...coverPhotoInclude,
         photos: {
           orderBy: { sortOrder: 'asc' },
         },
@@ -52,27 +62,29 @@ export class AlbumService {
       throw new NotFoundError('Album')
     }
 
-    return album
+    return mapCoverImage(album)
   }
 
   async createAlbum(data: CreateAlbumInput) {
     const album = await prisma.album.create({
       data,
       include: {
+        ...coverPhotoInclude,
         photos: true,
       },
     })
 
-    return album
+    return mapCoverImage(album)
   }
 
   async updateAlbum(id: string, data: UpdateAlbumInput) {
     try {
-      return await prisma.album.update({
+      const album = await prisma.album.update({
         where: { id },
         data,
-        include: { photos: true },
+        include: { ...coverPhotoInclude, photos: true },
       })
+      return mapCoverImage(album)
     } catch (error: any) {
       if (error?.code === 'P2025') throw new NotFoundError('Album')
       throw error
@@ -142,23 +154,13 @@ export class AlbumService {
   async deletePhoto(albumId: string, photoId: string) {
     const photo = await prisma.photo.findFirst({
       where: { id: photoId, albumId },
-      include: { album: { select: { coverImage: true } } },
     })
     if (!photo) throw new NotFoundError('Photo')
 
-    const isCover = photo.album.coverImage === photo.url
     const filename = photo.url.split('/').pop() || ''
 
-    // Delete DB record first
+    // Delete DB record first（若是封面，coverPhotoId 由外键 SetNull 自动清空）
     await prisma.photo.delete({ where: { id: photoId } })
-
-    // If this was the cover, null it out
-    if (isCover) {
-      await prisma.album.update({
-        where: { id: albumId },
-        data: { coverImage: null },
-      })
-    }
 
     // Then clean up file (best effort)
     if (filename) {
@@ -190,16 +192,19 @@ export class AlbumService {
     const photo = await prisma.photo.findFirst({ where: { albumId, url: photoUrl } })
     if (!photo) throw new ValidationError('photoUrl does not belong to this album')
 
-    return prisma.album.update({
+    const updated = await prisma.album.update({
       where: { id: albumId },
-      data: { coverImage: photoUrl },
+      data: { coverPhotoId: photo.id },
+      include: coverPhotoInclude,
     })
+    return mapCoverImage(updated)
   }
 
   async getAdminAlbums() {
     const albums = await prisma.album.findMany({
       orderBy: { sortOrder: 'asc' },
       include: {
+        ...coverPhotoInclude,
         _count: { select: { photos: true } },
         photos: {
           take: 1,
@@ -209,7 +214,7 @@ export class AlbumService {
       },
     })
     return albums.map(({ _count, photos, ...album }) => ({
-      ...album,
+      ...mapCoverImage(album),
       photoCount: _count.photos,
       previewPhotos: photos,
     }))

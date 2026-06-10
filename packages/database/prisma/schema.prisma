@@ -26,26 +26,33 @@ model User {
   comments  Comment[]
 }
 
+enum ArticleCategory {
+  ai
+  history
+  investment
+}
+
 model Article {
-  id         String       @id @default(cuid())
+  id         String          @id @default(cuid())
   title      String
   content    String
-  category   String       // 'ai' | 'history' | 'investment' | ... (Zod layer validates)
+  category   ArticleCategory
   excerpt    String?
   coverImage String?
-  readTime   Int?         // minutes, calculated on create/update
-  published  Boolean      @default(false)
-  sortOrder  Int          @default(0)
-  author     User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  readTime   Int?            // minutes, calculated on create/update
+  published  Boolean         @default(false)
+  sortOrder  Int             @default(0)
+  author     User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId   String
   tags       ArticleTag[]
   comments   Comment[]
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
 
   @@index([authorId])
-  @@index([category])
-  @@index([published])
+  // 列表主查询路径：WHERE published [AND category] ORDER BY createdAt
+  @@index([published, createdAt])
+  @@index([category, published, createdAt])
 }
 
 model ArticleTag {
@@ -115,18 +122,19 @@ model Comment {
 }
 
 model Album {
-  id          String    @id @default(cuid())
-  title       String                    // 主标题，如 "KYOTO"
-  subtitle    String?                   // 副标题，如 "古都的春天"
-  location    String                    // 地点，如 "Japan"
-  description String?                   // 长文介绍
-  coverImage  String?                   // 封面图 URL；指向某张 Photo.url，删除对应 photo 时需同步清空
-  date        DateTime                  // 拍摄时间
-  published   Boolean   @default(false)
-  sortOrder   Int       @default(0)     // 主页面 album 排列顺序
-  photos      Photo[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id           String    @id @default(cuid())
+  title        String                    // 主标题，如 "KYOTO"
+  subtitle     String?                   // 副标题，如 "古都的春天"
+  location     String                    // 地点，如 "Japan"
+  description  String?                   // 长文介绍
+  coverPhotoId String?                   // 封面照片；照片删除时由数据库 SetNull 自动清空
+  coverPhoto   Photo?    @relation("AlbumCover", fields: [coverPhotoId], references: [id], onDelete: SetNull)
+  date         DateTime                  // 拍摄时间
+  published    Boolean   @default(false)
+  sortOrder    Int       @default(0)     // 主页面 album 排列顺序
+  photos       Photo[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   @@index([published])
   @@index([sortOrder])
@@ -142,6 +150,7 @@ model Photo {
   width       Int?                      // 原始宽度（上传时提取，masonry 布局用）
   height      Int?                      // 原始高度（上传时提取，masonry 布局用）
   sortOrder   Int       @default(0)
+  coverOf     Album[]   @relation("AlbumCover")
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 

@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../middleware/auth'
 import { commentService } from '../services/commentService'
 import { createCommentSchema, updateCommentSchema } from '../schemas/commentSchema'
+import { isAdminEmail } from '../utils/adminEmails'
 import { sendSuccess, sendError } from '../utils/response'
 
 export class CommentController {
@@ -83,8 +84,7 @@ export class CommentController {
       const { commentId } = req.params
 
       // Check if user is admin
-      const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim())
-      const isAdmin = adminEmails.includes(req.user.email)
+      const isAdmin = isAdminEmail(req.user.email)
 
       await commentService.deleteComment(commentId, req.user.id, isAdmin)
 
