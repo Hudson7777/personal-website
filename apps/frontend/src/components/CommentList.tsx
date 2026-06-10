@@ -36,6 +36,25 @@ export default function CommentList({
     const hasReplies = comment.replies && comment.replies.length > 0
     const isExpanded = expandedReplies.has(comment.id)
 
+    if (comment.deleted) {
+      return (
+        <div key={comment.id} className={`${depth > 0 ? 'ml-8' : ''} mb-6`}>
+          <div className="card-base p-4">
+            <p className="text-sm text-muted-foreground italic">评论已删除</p>
+          </div>
+          {hasReplies && (
+            <div className="mt-4">
+              <div className="space-y-0">
+                {comment.replies!.map(reply => (
+                  <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )
+    }
+
     return (
       <div key={comment.id} className={`${depth > 0 ? 'ml-8' : ''} mb-6`}>
         <div className="card-base p-4">

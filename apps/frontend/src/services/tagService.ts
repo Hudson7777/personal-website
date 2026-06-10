@@ -1,7 +1,7 @@
 import api from '@/lib/api'
+import { ApiResponse } from '@shared/types'
 import { Tag } from './thoughtService'
 
-interface ApiResponse<T> { success: boolean; data: T; message: string }
 
 class TagService {
   async getAllTags(): Promise<Tag[]> {

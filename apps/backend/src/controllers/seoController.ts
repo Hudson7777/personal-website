@@ -27,11 +27,11 @@ export class SEOController {
       sitemap += '    <priority>1.0</priority>\n'
       sitemap += '  </url>\n'
 
-      // Add category pages
-      const categories = ['ai', 'travel', 'photography', 'history']
-      for (const category of categories) {
+      // Add top-level pages (must match real frontend routes)
+      const staticPages = ['articles', 'thoughts', 'photography', 'about']
+      for (const pagePath of staticPages) {
         sitemap += '  <url>\n'
-        sitemap += `    <loc>${baseUrl}/${category}</loc>\n`
+        sitemap += `    <loc>${baseUrl}/${pagePath}</loc>\n`
         sitemap += `    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n`
         sitemap += '    <priority>0.8</priority>\n'
         sitemap += '  </url>\n'

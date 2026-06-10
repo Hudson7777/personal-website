@@ -4,21 +4,7 @@
  */
 
 import api from '@/lib/api'
-import { Article, ArticleCategory } from '@shared/types'
-
-interface ApiResponse<T> {
-  success: boolean
-  data: T
-  message: string
-}
-
-interface PaginatedResponse<T> {
-  items: T[]
-  total: number
-  page: number
-  limit: number
-  totalPages: number
-}
+import { Article, ArticleCategory, ApiResponse, PaginatedResponse } from '@shared/types'
 
 type CreateArticleData = Omit<Article, 'id' | 'createdAt' | 'updatedAt' | 'readTime' | 'commentCount'>
 type UpdateArticleData = Partial<Omit<Article, 'id' | 'createdAt' | 'updatedAt' | 'readTime' | 'commentCount'>>

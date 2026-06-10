@@ -27,7 +27,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   refreshToken: localStorage.getItem('refreshToken'),
   isLoading: false,
   error: null,
-  isAdmin: false,
+  // 登录接口只放行管理员邮箱，持有 token 即管理员；否则刷新页面会被踢回登录页
+  isAdmin: !!localStorage.getItem('accessToken'),
 
   login: async (email: string, password: string) => {
     set({ isLoading: true, error: null })

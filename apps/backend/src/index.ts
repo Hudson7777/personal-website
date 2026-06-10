@@ -131,8 +131,11 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
     return sendError(res, 'Validation Error', message, 400)
   }
 
-  // Default error
-  sendError(res, 'Internal Server Error', err.message || 'An unexpected error occurred', 500)
+  // Default error — hide internals in production
+  const message = process.env.NODE_ENV === 'production'
+    ? 'An unexpected error occurred'
+    : err.message || 'An unexpected error occurred'
+  sendError(res, 'Internal Server Error', message, 500)
 })
 
 // Start server

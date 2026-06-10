@@ -11,6 +11,7 @@ import articleService from '@/services/articleService'
 import { useToast } from '@/hooks/useToast'
 import { ArticleCategory } from '@shared/types'
 import Button from '@/components/Button'
+import * as Dialog from '@radix-ui/react-dialog'
 
 interface Tag {
   id: string
@@ -32,7 +33,17 @@ function Toolbar({ editor, onImageUpload }: {
   editor: ReturnType<typeof useEditor>
   onImageUpload: () => void
 }) {
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false)
+  const [linkUrl, setLinkUrl] = useState('')
+
   if (!editor) return null
+
+  const applyLink = () => {
+    const url = linkUrl.trim()
+    if (url) editor.chain().focus().setLink({ href: url }).run()
+    setLinkUrl('')
+    setLinkDialogOpen(false)
+  }
 
   const btnBase = 'px-2 py-1 text-sm rounded border transition-colors'
   const active  = 'bg-accent text-white border-accent'
@@ -56,13 +67,32 @@ function Toolbar({ editor, onImageUpload }: {
       <button
         type="button"
         className={`${btnBase} ${inactive}`}
-        onClick={() => {
-          const url = window.prompt('Enter URL:')
-          if (url) editor.chain().focus().setLink({ href: url }).run()
-        }}
+        onClick={() => setLinkDialogOpen(true)}
       >
         Link
       </button>
+      <Dialog.Root open={linkDialogOpen} onOpenChange={open => { setLinkDialogOpen(open); if (!open) setLinkUrl('') }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] max-w-[90vw] bg-card border border-border rounded-xl p-6 z-50 shadow-lg">
+            <Dialog.Title className="text-sm font-semibold text-foreground mb-3">插入链接</Dialog.Title>
+            <input
+              value={linkUrl}
+              onChange={e => setLinkUrl(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); applyLink() } }}
+              placeholder="https://..."
+              autoFocus
+              className="w-full px-3 py-2 border border-border rounded-lg text-sm bg-background focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+            <div className="flex justify-end gap-2 mt-4">
+              <Dialog.Close asChild>
+                <button type="button" className="px-4 py-1.5 text-sm border border-border rounded-lg text-muted-foreground hover:bg-muted transition-colors">取消</button>
+              </Dialog.Close>
+              <button type="button" onClick={applyLink} className="px-4 py-1.5 text-sm bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors">确定</button>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       <button type="button" className={`${btnBase} ${inactive}`} onClick={onImageUpload}>
         Image
       </button>

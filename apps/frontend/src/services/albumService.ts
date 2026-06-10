@@ -1,4 +1,5 @@
 import api from '@/lib/api'
+import { ApiResponse } from '@shared/types'
 
 export interface Photo {
   id: string
@@ -35,12 +36,6 @@ export interface Album {
   photos?: Photo[]
   createdAt: string
   updatedAt: string
-}
-
-interface ApiResponse<T> {
-  success: boolean
-  data: T
-  message: string
 }
 
 class AlbumService {

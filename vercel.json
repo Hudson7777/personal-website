@@ -1,7 +1,7 @@
 {
-  "buildCommand": "pnpm install --no-frozen-lockfile && cd apps/frontend && pnpm build",
+  "buildCommand": "pnpm install --frozen-lockfile && cd apps/frontend && pnpm build",
   "outputDirectory": "apps/frontend/dist",
-  "installCommand": "pnpm install --no-frozen-lockfile",
+  "installCommand": "pnpm install --frozen-lockfile",
   "framework": null,
   "rewrites": [
     {

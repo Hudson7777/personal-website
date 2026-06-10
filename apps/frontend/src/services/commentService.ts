@@ -17,6 +17,7 @@ export interface Comment {
 
 export interface CommentTree extends Comment {
   replies: CommentTree[]
+  deleted?: boolean
 }
 
 class CommentService {

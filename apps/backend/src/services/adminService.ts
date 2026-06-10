@@ -12,11 +12,12 @@ export class AdminService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        where: { parentId: null },
+        where: { parentId: null, deletedAt: null },
         include: {
           author: { select: { id: true, name: true, email: true, avatar: true } },
           article: { select: { id: true, title: true, category: true } },
           replies: {
+            where: { deletedAt: null },
             include: {
               author: { select: { id: true, name: true, avatar: true } },
             },
@@ -24,7 +25,7 @@ export class AdminService {
           },
         },
       }),
-      prisma.comment.count({ where: { parentId: null } }),
+      prisma.comment.count({ where: { parentId: null, deletedAt: null } }),
     ])
 
     return { comments, total }

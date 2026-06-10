@@ -13,7 +13,7 @@ export const updateThoughtSchema = createThoughtSchema.partial()
 export type UpdateThoughtInput = z.infer<typeof updateThoughtSchema>
 
 export const queryThoughtsSchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
+  page: z.coerce.number().int().positive().max(10000).default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   tagSlug: z.string().optional(),
   published: z.coerce.boolean().optional(),

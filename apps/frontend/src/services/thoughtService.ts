@@ -1,4 +1,5 @@
 import api from '@/lib/api'
+import { ApiResponse, PaginatedResponse } from '@shared/types'
 
 export interface Tag {
   id: string
@@ -21,12 +22,10 @@ export interface Thought {
   updatedAt: string
 }
 
-interface ApiResponse<T> { success: boolean; data: T; message: string }
-interface PaginatedData<T> { items: T[]; total: number; page: number; limit: number; totalPages: number }
 
 class ThoughtService {
   async getThoughts(params?: { tagSlug?: string; page?: number; limit?: number }): Promise<{ items: Thought[]; total: number }> {
-    const response = await api.get<ApiResponse<PaginatedData<Thought>>>('/thoughts', { params: { published: true, ...params } })
+    const response = await api.get<ApiResponse<PaginatedResponse<Thought>>>('/thoughts', { params: { published: true, ...params } })
     const { items, total } = response.data.data
     return { items, total }
   }
@@ -51,7 +50,7 @@ class ThoughtService {
   }
 
   async getAdminThoughts(): Promise<Thought[]> {
-    const response = await api.get<ApiResponse<PaginatedData<Thought>>>('/thoughts', { params: { limit: 100 } })
+    const response = await api.get<ApiResponse<PaginatedResponse<Thought>>>('/thoughts', { params: { limit: 100 } })
     return response.data.data.items
   }
 }

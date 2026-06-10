@@ -33,11 +33,11 @@ export const computeReadTime = (content: string): number => {
   return Math.max(1, Math.ceil(words / 200))
 }
 
-// API response envelope
+// API response envelope（成功响应；4xx/5xx 在 axios 层抛错，不走该类型）
 export interface ApiResponse<T = any> {
   success: boolean
-  data?: T
-  message?: string
+  data: T
+  message: string
   error?: string
 }
 

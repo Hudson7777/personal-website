@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '@/lib/api'
 import { useToast } from '@/hooks/useToast'
+import { categoryBadgeClass } from '@/lib/categories'
 
 interface AdminComment {
   id: string
@@ -45,13 +46,6 @@ export default function AdminComments() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Delete failed')
     }
-  }
-
-  const categoryColors: Record<string, string> = {
-    ai:          'bg-blue-50 text-blue-700',
-    travel:      'bg-emerald-50 text-emerald-700',
-    photography: 'bg-violet-50 text-violet-700',
-    history:     'bg-amber-50 text-amber-700',
   }
 
   return (
@@ -110,7 +104,7 @@ export default function AdminComments() {
                         {comment.article.title}
                       </Link>
                       <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                        categoryColors[comment.article.category] || 'bg-muted text-muted-foreground'
+                        categoryBadgeClass(comment.article.category)
                       }`}>
                         {comment.article.category}
                       </span>

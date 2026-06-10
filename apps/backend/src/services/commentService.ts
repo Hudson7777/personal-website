@@ -14,6 +14,7 @@ export interface CommentWithAuthor extends Comment {
 
 export interface CommentTree extends CommentWithAuthor {
   replies: CommentTree[]
+  deleted?: boolean
 }
 
 class CommentService {
@@ -47,12 +48,30 @@ class CommentService {
       }
     }
 
-    const buildTree = (comment: CommentWithAuthor): CommentTree => ({
-      ...comment,
-      replies: (byParent.get(comment.id) || []).map(buildTree),
-    })
+    // Soft-deleted comments: keep as a placeholder when they still have
+    // visible replies, drop them entirely when the whole subtree is gone
+    const buildTree = (comment: CommentWithAuthor): CommentTree | null => {
+      const replies = (byParent.get(comment.id) || [])
+        .map(buildTree)
+        .filter((reply): reply is CommentTree => reply !== null)
 
-    return (byParent.get(null) || []).map(buildTree)
+      if (comment.deletedAt) {
+        if (replies.length === 0) return null
+        return {
+          ...comment,
+          content: '',
+          author: { id: '', name: '', avatar: null },
+          deleted: true,
+          replies,
+        }
+      }
+
+      return { ...comment, replies }
+    }
+
+    return (byParent.get(null) || [])
+      .map(buildTree)
+      .filter((comment): comment is CommentTree => comment !== null)
   }
 
   /**
@@ -79,7 +98,7 @@ class CommentService {
         where: { id: parentId },
       })
 
-      if (!parentComment) {
+      if (!parentComment || parentComment.deletedAt) {
         throw new Error('Parent comment not found')
       }
 
@@ -119,7 +138,7 @@ class CommentService {
       where: { id: commentId },
     })
 
-    if (!comment) {
+    if (!comment || comment.deletedAt) {
       throw new Error('Comment not found')
     }
 
@@ -153,7 +172,7 @@ class CommentService {
       where: { id: commentId },
     })
 
-    if (!comment) {
+    if (!comment || comment.deletedAt) {
       throw new Error('Comment not found')
     }
 
@@ -162,9 +181,10 @@ class CommentService {
       throw new Error('You can only delete your own comments')
     }
 
-    // Delete comment (cascade will delete replies)
-    await prisma.comment.delete({
+    // Soft delete — replies stay visible under a "deleted" placeholder
+    await prisma.comment.update({
       where: { id: commentId },
+      data: { deletedAt: new Date() },
     })
   }
 

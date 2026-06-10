@@ -25,7 +25,7 @@ export const updateArticleSchema = createArticleSchema.partial()
 export type UpdateArticleInput = z.infer<typeof updateArticleSchema>
 
 export const queryArticlesSchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
+  page: z.coerce.number().int().positive().max(10000).default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),
   category: ArticleCategory.optional(),
   published: z.coerce.boolean().optional(),
