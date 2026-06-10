@@ -178,8 +178,20 @@
     @apply bg-gradient-to-r from-accent to-sage-600 bg-clip-text text-transparent;
   }
 
+  /* ─── Hero overlay ──────────────────────────────────────────────── */
+  .hero-overlay {
+    background: linear-gradient(180deg, rgba(245,230,211,0.55) 0%, rgba(245,247,245,0.25) 40%, rgba(245,247,245,0.85) 75%, #F5F7F5 100%);
+  }
+  /* 移动端：渐变提前到位，避免简介文字一半压图一半压底色 */
+  @media (max-width: 639px) {
+    .hero-overlay {
+      background: linear-gradient(180deg, rgba(245,230,211,0.55) 0%, rgba(245,247,245,0.40) 28%, rgba(245,247,245,0.94) 52%, #F5F7F5 66%);
+    }
+  }
+
   /* ─── Scroll Reveal ─────────────────────────────────────────────── */
-  .reveal {
+  /* 隐藏初始态只在 .js（main.tsx 启动时打标）下生效——无 JS 环境内容默认可见 */
+  .js .reveal {
     opacity: 0;
     transform: translateY(22px);
     transition: opacity 1.2s cubic-bezier(0.4,0,0.2,1),
@@ -187,7 +199,7 @@
   }
   .reveal.revealed { opacity: 1; transform: translateY(0); }
 
-  .reveal-left {
+  .js .reveal-left {
     opacity: 0;
     transform: translateX(-22px);
     transition: opacity 1.2s cubic-bezier(0.4,0,0.2,1),
@@ -195,13 +207,23 @@
   }
   .reveal-left.revealed { opacity: 1; transform: translateX(0); }
 
-  .reveal-scale {
+  .js .reveal-scale {
     opacity: 0;
     transform: scale(0.95) translateY(14px);
     transition: opacity 1.2s cubic-bezier(0.4,0,0.2,1),
                 transform 1.2s cubic-bezier(0.4,0,0.2,1);
   }
   .reveal-scale.revealed { opacity: 1; transform: scale(1) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce), print {
+    .js .reveal,
+    .js .reveal-left,
+    .js .reveal-scale {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
 
   /* ─── Button variants ───────────────────────────────────────────── */
   .btn-primary {

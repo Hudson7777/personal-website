@@ -11,7 +11,8 @@ export const createArticleSchema = z.object({
   coverImage: z
     .string()
     .url('Invalid cover image URL')
-    .or(z.string().startsWith('/uploads/', 'Cover image must be a URL or an /uploads/ path'))
+    .or(z.string().startsWith('/uploads/', 'Cover image must be a URL, /uploads/ or /covers/ path'))
+    .or(z.string().startsWith('/covers/', 'Cover image must be a URL, /uploads/ or /covers/ path'))
     .optional()
     .nullable(),
   tagIds: z.array(z.string()).optional().default([]),

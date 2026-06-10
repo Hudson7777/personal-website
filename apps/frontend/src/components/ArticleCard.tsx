@@ -2,39 +2,33 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { Article } from '@shared/types'
 import Card, { CardBody } from './Card'
-import Badge, { BadgeVariant } from './Badge'
+import Badge from './Badge'
 import Avatar from './Avatar'
+import { CATEGORY_BADGE_VARIANTS } from '@/lib/categories'
 
 interface ArticleCardProps {
   article: Article
   variant?: 'grid' | 'list'
 }
 
-const categoryBadgeVariant: Record<string, BadgeVariant> = {
-  ai:          'primary',
-  travel:      'success',
-  photography: 'warning',
-  history:     'error',
-}
-
 const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'grid' }) => {
-  const badgeVariant = categoryBadgeVariant[article.category] ?? 'secondary'
+  const badgeVariant = CATEGORY_BADGE_VARIANTS[article.category] ?? 'secondary'
 
   if (variant === 'list') {
     return (
       <Link to={`/articles/${article.id}`} className="group">
         <Card hoverable className="overflow-hidden card-left-bar">
           <div className="flex gap-6 p-6">
-            <div className="flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden bg-muted">
-              {article.coverImage && (
+            {article.coverImage && (
+              <div className="flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden bg-muted">
                 <img
                   src={article.coverImage}
                   alt={article.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow"
                   loading="lazy"
                 />
-              )}
-            </div>
+              </div>
+            )}
 
             <CardBody className="flex-1 p-0">
               <div className="flex items-start justify-between mb-2">
@@ -78,17 +72,17 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article, variant = 'grid' }) 
   return (
     <Link to={`/articles/${article.id}`} className="group">
       <Card hoverable className="h-full flex flex-col overflow-hidden card-left-bar">
-        <div className="relative h-48 overflow-hidden bg-muted">
-          {article.coverImage && (
+        {article.coverImage && (
+          <div className="relative h-48 overflow-hidden bg-muted">
             <img
               src={article.coverImage}
               alt={article.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow"
               loading="lazy"
             />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-        </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+          </div>
+        )}
 
         <CardBody className="flex-1 flex flex-col">
           <div className="mb-3">

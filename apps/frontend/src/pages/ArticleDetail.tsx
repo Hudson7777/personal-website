@@ -133,13 +133,15 @@ export default function ArticleDetail() {
         modifiedDate={article.updatedAt}
       />
 
-      {/* Cover Image */}
-      <div
-        className="h-96 bg-cover bg-center relative bg-card"
-        style={article.coverImage ? { backgroundImage: `url(${article.coverImage})` } : undefined}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/20 to-background/60" />
-      </div>
+      {/* Cover Image — 无封面时直接从标题开始，不渲染灰 banner */}
+      {article.coverImage && (
+        <div
+          className="h-96 bg-cover bg-center relative"
+          style={{ backgroundImage: `url(${article.coverImage})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/20 to-background/60" />
+        </div>
+      )}
 
       {/* Article Content */}
       <Section padding="lg">

@@ -27,12 +27,7 @@ const Hero: React.FC<HeroProps> = ({ profile }) => {
       />
 
       {/* Multi-layer warm gradient overlay — apricot top → transparent → page background */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: 'linear-gradient(180deg, rgba(245,230,211,0.55) 0%, rgba(245,247,245,0.25) 40%, rgba(245,247,245,0.85) 75%, #F5F7F5 100%)',
-        }}
-      />
+      <div className="absolute inset-0 hero-overlay" />
 
       {/* Content */}
       <div className="relative z-10 pt-20 pb-12 sm:pt-32 sm:pb-16">
