@@ -16,7 +16,7 @@ function mapThoughtTags(thought: any) {
       .replace(/[{}\[\]",:]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 150),
+      .slice(0, 250),
   }
 }
 

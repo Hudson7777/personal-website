@@ -61,6 +61,8 @@ apps/backend/backups/
 # Tool directories
 .superpowers/
 .claude/
+.codegraph/
+graphify-out/
 
 # Playwright artifacts
 playwright-report/

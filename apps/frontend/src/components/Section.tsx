@@ -1,5 +1,6 @@
 import React from 'react'
 import { cn } from '@/lib/utils'
+import Container from './Container'
 
 interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode
@@ -23,7 +24,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(
         {...props}
       >
         {(title || subtitle) && (
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-12">
+          <Container className="mb-8 sm:mb-12">
             {title && (
               <div className="reveal flex items-center gap-0 mb-1">
                 {/* Small sage square — slides in from left slightly before title */}
@@ -44,7 +45,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(
                 {subtitle}
               </p>
             )}
-          </div>
+          </Container>
         )}
         {children}
       </section>

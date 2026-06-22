@@ -147,13 +147,13 @@ export default function Thoughts() {
                                     {thought.title}
                                   </h3>
                                   {thought.excerpt && (
-                                    <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                                    <p className="text-sm text-muted-foreground line-clamp-4 leading-relaxed">
                                       {thought.excerpt}
                                     </p>
                                   )}
                                 </>
                               ) : (
-                                <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed group-hover:text-accent/80 transition-colors duration-base">
+                                <p className="text-sm text-muted-foreground line-clamp-4 leading-relaxed group-hover:text-accent/80 transition-colors duration-base">
                                   {thought.excerpt}
                                 </p>
                               )}

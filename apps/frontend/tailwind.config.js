@@ -143,6 +143,10 @@ export default {
         "4xl":["2.25rem",  { lineHeight: "2.5rem" }],
         "5xl":["3rem",     { lineHeight: "1.1" }],
       },
+      maxWidth: {
+        site:    '72rem',  // 1152px — 全站基准宽度
+        reading: '42rem',  // 672px  — 阅读类页面
+      },
       boxShadow: {
         sm:          "0 1px 3px rgba(28,43,30,0.06), 0 1px 2px rgba(28,43,30,0.04)",
         base:        "0 2px 8px rgba(28,43,30,0.07), 0 1px 3px rgba(28,43,30,0.04)",

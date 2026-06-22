@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import ScrollToTop from './ScrollToTop'
 import { useRevealAll } from '@/hooks/useScrollReveal'
 import ToastContainer from './ToastContainer'
+import Container from './Container'
 
 export default function Layout() {
   const location = useLocation()
@@ -47,7 +48,7 @@ export default function Layout() {
             : 'bg-transparent'
         )}
       >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Container>
           <div className="flex items-center justify-between h-16">
             <Link
               to="/"
@@ -102,12 +103,12 @@ export default function Layout() {
               )}
             </button>
           </div>
-        </div>
+        </Container>
 
         {/* Mobile menu dropdown */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-white/95 backdrop-blur-md animate-slide-down">
-            <div className="max-w-4xl mx-auto px-4 py-3 space-y-1">
+            <Container className="py-3 space-y-1">
               {navItems.map((item) => (
                 <Link
                   key={item.path}
@@ -122,7 +123,7 @@ export default function Layout() {
                   {item.label}
                 </Link>
               ))}
-            </div>
+            </Container>
           </div>
         )}
       </nav>
@@ -134,7 +135,7 @@ export default function Layout() {
 
       {/* Footer */}
       <footer className="border-t border-border mt-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Container className="py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             {/* About */}
             <div>
@@ -173,7 +174,7 @@ export default function Layout() {
           <div className="border-t border-border pt-8 text-center text-sm text-muted-foreground">
             <p>&copy; 2024 Personal Website. All rights reserved.</p>
           </div>
-        </div>
+        </Container>
       </footer>
 
       {/* Scroll to Top Button */}
