@@ -1,9 +1,12 @@
 import { Request, Response, NextFunction } from 'express'
+import { z } from 'zod'
 import { articleService } from '../services/articleService'
 import { createArticleSchema, updateArticleSchema, queryArticlesSchema } from '../schemas/articleSchema'
 import { sendSuccess, sendPaginated, sendError } from '../utils/response'
 import { ValidationError, NotFoundError } from '../utils/errors'
 import { AuthRequest } from '../middleware/auth'
+import { isAdminEmail } from '../utils/adminEmails'
+import { Scope } from '../lib/visibility'
 
 /**
  * 文章控制器
@@ -13,10 +16,11 @@ export class ArticleController {
    * 获取文章列表
    * GET /api/articles
    */
-  async getArticles(req: Request, res: Response, next: NextFunction) {
+  async getArticles(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const query = queryArticlesSchema.parse(req.query)
-      const { articles, total, page, limit } = await articleService.getArticles(query)
+      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const { articles, total, page, limit } = await articleService.getArticles(query, scope)
 
       sendPaginated(res, articles, total, page, limit, 'Articles retrieved successfully')
     } catch (error) {
@@ -28,10 +32,11 @@ export class ArticleController {
    * 获取单篇文章
    * GET /api/articles/:id
    */
-  async getArticleById(req: Request, res: Response, next: NextFunction) {
+  async getArticleById(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params
-      const article = await articleService.getArticleById(id)
+      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const article = await articleService.getArticleById(id, scope)
       sendSuccess(res, article, 'Article retrieved successfully')
     } catch (error) {
       next(error)
@@ -90,7 +95,7 @@ export class ArticleController {
   async getRelatedArticles(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : 3
+      const limit = z.coerce.number().int().positive().max(20).catch(3).parse(req.query.limit)
 
       const articles = await articleService.getRelatedArticles(id, limit)
       sendSuccess(res, articles, 'Related articles retrieved successfully')

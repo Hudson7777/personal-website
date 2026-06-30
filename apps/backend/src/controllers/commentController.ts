@@ -4,6 +4,7 @@ import { commentService } from '../services/commentService'
 import { createCommentSchema, updateCommentSchema } from '../schemas/commentSchema'
 import { isAdminEmail } from '../utils/adminEmails'
 import { sendSuccess, sendError } from '../utils/response'
+import { Scope } from '../lib/visibility'
 
 export class CommentController {
   /**
@@ -13,8 +14,9 @@ export class CommentController {
   async getComments(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { articleId } = req.params
+      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
 
-      const comments = await commentService.getCommentsByArticleId(articleId)
+      const comments = await commentService.getCommentsByArticleId(articleId, scope)
       sendSuccess(res, comments, 'Comments retrieved successfully')
     } catch (error) {
       next(error)

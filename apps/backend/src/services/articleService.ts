@@ -1,6 +1,7 @@
 import prisma from '../lib/prisma'
 import { CreateArticleInput, UpdateArticleInput, QueryArticlesInput } from '../schemas/articleSchema'
 import { NotFoundError } from '../utils/errors'
+import { visibilityWhere, Scope } from '../lib/visibility'
 
 // Keep in sync with computeReadTime in packages/shared/src/types.ts (200 wpm)
 function calculateReadTime(content: string): number {
@@ -24,16 +25,16 @@ const articleInclude = {
 }
 
 export class ArticleService {
-  async getArticles(query: QueryArticlesInput) {
+  async getArticles(query: QueryArticlesInput, scope: Scope = 'public') {
     const { page, limit, category, published, search, sort } = query
 
-    const where: any = {}
+    const where: any = { ...visibilityWhere(scope) }
 
     if (category) {
       where.category = category
     }
 
-    if (published !== undefined) {
+    if (scope === 'admin' && published !== undefined) {
       where.published = published
     }
 
@@ -73,9 +74,9 @@ export class ArticleService {
     }
   }
 
-  async getArticleById(id: string) {
-    const article = await prisma.article.findUnique({
-      where: { id },
+  async getArticleById(id: string, scope: Scope = 'public') {
+    const article = await prisma.article.findFirst({
+      where: { id, ...visibilityWhere(scope) },
       include: {
         author: { select: { id: true, name: true, avatar: true } },
         tags: { include: { tag: true } },
@@ -123,26 +124,36 @@ export class ArticleService {
     const readTime = data.content ? calculateReadTime(data.content) : undefined
     const { tagIds, ...rest } = data
 
-    const article = await prisma.article.update({
-      where: { id },
-      data: {
-        ...rest,
-        readTime,
-        tags: tagIds !== undefined ? {
-          deleteMany: {},
-          create: tagIds.map(tagId => ({ tag: { connect: { id: tagId } } }))
-        } : undefined,
-      },
-      include: articleInclude,
-    })
+    try {
+      const article = await prisma.article.update({
+        where: { id },
+        data: {
+          ...rest,
+          readTime,
+          tags: tagIds !== undefined ? {
+            deleteMany: {},
+            create: tagIds.map(tagId => ({ tag: { connect: { id: tagId } } }))
+          } : undefined,
+        },
+        include: articleInclude,
+      })
 
-    return mapArticleTags(article)
+      return mapArticleTags(article)
+    } catch (error: any) {
+      if (error?.code === 'P2025') throw new NotFoundError('Article')
+      throw error
+    }
   }
 
   async deleteArticle(id: string) {
-    await prisma.article.delete({
-      where: { id },
-    })
+    try {
+      await prisma.article.delete({
+        where: { id },
+      })
+    } catch (error: any) {
+      if (error?.code === 'P2025') throw new NotFoundError('Article')
+      throw error
+    }
   }
 
   async getRelatedArticles(articleId: string, limit: number = 3) {

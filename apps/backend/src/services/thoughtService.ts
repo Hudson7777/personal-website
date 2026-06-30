@@ -1,6 +1,7 @@
 import prisma from '../lib/prisma'
 import { CreateThoughtInput, UpdateThoughtInput, QueryThoughtsInput } from '../schemas/thoughtSchema'
 import { NotFoundError } from '../utils/errors'
+import { visibilityWhere, Scope } from '../lib/visibility'
 
 const thoughtInclude = {
   author: { select: { id: true, name: true, avatar: true } },
@@ -21,12 +22,12 @@ function mapThoughtTags(thought: any) {
 }
 
 export class ThoughtService {
-  async getThoughts(query: QueryThoughtsInput) {
+  async getThoughts(query: QueryThoughtsInput, scope: Scope = 'public') {
     const { page, limit, tagSlug, published } = query
     const skip = (page - 1) * limit
 
-    const where: any = {}
-    if (published !== undefined) where.published = published
+    const where: any = { ...visibilityWhere(scope) }
+    if (scope === 'admin' && published !== undefined) where.published = published
     if (tagSlug) {
       where.tags = { some: { tag: { slug: tagSlug } } }
     }

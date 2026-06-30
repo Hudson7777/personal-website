@@ -16,6 +16,6 @@ export const queryThoughtsSchema = z.object({
   page: z.coerce.number().int().positive().max(10000).default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   tagSlug: z.string().optional(),
-  published: z.coerce.boolean().optional(),
+  published: z.enum(['true', 'false']).transform(v => v === 'true').optional(),
 })
 export type QueryThoughtsInput = z.infer<typeof queryThoughtsSchema>
