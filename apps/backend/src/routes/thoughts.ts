@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import { thoughtController } from '../controllers/thoughtController'
-import { authMiddleware, adminMiddleware } from '../middleware/auth'
+import { authMiddleware, adminMiddleware, optionalAuth } from '../middleware/auth'
 
 const router = Router()
 
-// Public
-router.get('/', thoughtController.getThoughts.bind(thoughtController))
-router.get('/:id', thoughtController.getThoughtById.bind(thoughtController))
+// Public (optionalAuth: admin token → admin scope 可见草稿；匿名 → public)
+router.get('/', optionalAuth, thoughtController.getThoughts.bind(thoughtController))
+router.get('/:id', optionalAuth, thoughtController.getThoughtById.bind(thoughtController))
 
 // Protected
 router.post('/', authMiddleware, adminMiddleware, thoughtController.createThought.bind(thoughtController))
