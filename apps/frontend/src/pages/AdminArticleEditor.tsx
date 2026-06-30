@@ -135,7 +135,7 @@ export default function AdminArticleEditor() {
       Link.configure({ openOnClick: false }),
       CodeBlockLowlight.configure({ lowlight }),
     ],
-    content: '<p>Start writing your article here...</p>',
+    content: '',
     editorProps: {
       attributes: {
         class: 'prose max-w-none min-h-[400px] p-4 focus:outline-none text-foreground',
@@ -209,9 +209,17 @@ export default function AdminArticleEditor() {
   }
 
   // ─── Save ────────────────────────────────────────────────────────
-  const handleSave = async (publishNow?: boolean) => {
-    if (!title.trim()) { setError('Title is required'); return }
-    if (!editor)       { setError('Editor not ready');  return }
+  const handleSave = async (publishNow: boolean) => {
+    if (!title.trim())  { setError('Title is required');   return }
+    if (!editor)        { setError('Editor not ready');    return }
+    if (editor.isEmpty) { setError('Content is required'); return }
+
+    if (isEditing && published && !publishNow) {
+      const confirmed = window.confirm(
+        'This article is currently published. Saving as a draft will unpublish it. Continue?'
+      )
+      if (!confirmed) return
+    }
 
     setIsSaving(true)
     setError('')
@@ -223,7 +231,7 @@ export default function AdminArticleEditor() {
       tagIds:     selectedTagIds,
       excerpt:    excerpt.trim() || undefined,
       coverImage: coverImage.trim() || undefined,
-      published:  publishNow !== undefined ? publishNow : published,
+      published:  publishNow,
     }
 
     try {
@@ -327,26 +335,6 @@ export default function AdminArticleEditor() {
 
         {/* Sidebar settings */}
         <div className="space-y-5">
-          {/* Publish status */}
-          <div className="card-base p-4">
-            <h3 className="text-sm font-semibold text-foreground mb-3">Status</h3>
-            <label className="flex items-center gap-3 cursor-pointer">
-              <div
-                className={`relative w-10 h-6 rounded-full transition-colors duration-base cursor-pointer ${
-                  published ? 'bg-accent' : 'bg-muted'
-                }`}
-                onClick={() => setPublished(!published)}
-              >
-                <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-base ${
-                  published ? 'translate-x-4' : 'translate-x-0'
-                }`} />
-              </div>
-              <span className="text-sm font-medium text-foreground">
-                {published ? 'Published' : 'Draft'}
-              </span>
-            </label>
-          </div>
-
           {/* Category */}
           <div className="card-base p-4">
             <h3 className="text-sm font-semibold text-foreground mb-3">Category *</h3>
