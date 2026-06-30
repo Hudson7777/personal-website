@@ -4,6 +4,8 @@ import { createArticleSchema, updateArticleSchema, queryArticlesSchema } from '.
 import { sendSuccess, sendPaginated, sendError } from '../utils/response'
 import { ValidationError, NotFoundError } from '../utils/errors'
 import { AuthRequest } from '../middleware/auth'
+import { isAdminEmail } from '../utils/adminEmails'
+import { Scope } from '../lib/visibility'
 
 /**
  * 文章控制器
@@ -13,10 +15,11 @@ export class ArticleController {
    * 获取文章列表
    * GET /api/articles
    */
-  async getArticles(req: Request, res: Response, next: NextFunction) {
+  async getArticles(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const query = queryArticlesSchema.parse(req.query)
-      const { articles, total, page, limit } = await articleService.getArticles(query)
+      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const { articles, total, page, limit } = await articleService.getArticles(query, scope)
 
       sendPaginated(res, articles, total, page, limit, 'Articles retrieved successfully')
     } catch (error) {
@@ -28,10 +31,11 @@ export class ArticleController {
    * 获取单篇文章
    * GET /api/articles/:id
    */
-  async getArticleById(req: Request, res: Response, next: NextFunction) {
+  async getArticleById(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params
-      const article = await articleService.getArticleById(id)
+      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const article = await articleService.getArticleById(id, scope)
       sendSuccess(res, article, 'Article retrieved successfully')
     } catch (error) {
       next(error)

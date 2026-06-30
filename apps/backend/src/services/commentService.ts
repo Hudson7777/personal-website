@@ -1,5 +1,7 @@
 import prisma from '../lib/prisma'
 import { PrismaClient, Comment } from '@prisma/client'
+import { visibilityWhere, Scope } from '../lib/visibility'
+import { NotFoundError } from '../utils/errors'
 
 
 
@@ -21,7 +23,14 @@ class CommentService {
   /**
    * 获取文章的所有评论（树形结构）
    */
-  async getCommentsByArticleId(articleId: string): Promise<CommentTree[]> {
+  async getCommentsByArticleId(articleId: string, scope: Scope = 'public'): Promise<CommentTree[]> {
+    const article = await prisma.article.findFirst({
+      where: { id: articleId, ...visibilityWhere(scope) },
+    })
+    if (!article) {
+      throw new NotFoundError('Article')
+    }
+
     const comments = await prisma.comment.findMany({
       where: { articleId },
       include: {

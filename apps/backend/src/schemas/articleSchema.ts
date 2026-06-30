@@ -29,7 +29,7 @@ export const queryArticlesSchema = z.object({
   page: z.coerce.number().int().positive().max(10000).default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),
   category: ArticleCategory.optional(),
-  published: z.coerce.boolean().optional(),
+  published: z.enum(['true', 'false']).transform(v => v === 'true').optional(),
   search: z.string().optional(),
   sort: z.enum(['latest', 'oldest', 'popular']).optional().default('latest'),
 })

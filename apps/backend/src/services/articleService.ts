@@ -1,6 +1,7 @@
 import prisma from '../lib/prisma'
 import { CreateArticleInput, UpdateArticleInput, QueryArticlesInput } from '../schemas/articleSchema'
 import { NotFoundError } from '../utils/errors'
+import { visibilityWhere, Scope } from '../lib/visibility'
 
 // Keep in sync with computeReadTime in packages/shared/src/types.ts (200 wpm)
 function calculateReadTime(content: string): number {
@@ -24,16 +25,16 @@ const articleInclude = {
 }
 
 export class ArticleService {
-  async getArticles(query: QueryArticlesInput) {
+  async getArticles(query: QueryArticlesInput, scope: Scope = 'public') {
     const { page, limit, category, published, search, sort } = query
 
-    const where: any = {}
+    const where: any = { ...visibilityWhere(scope) }
 
     if (category) {
       where.category = category
     }
 
-    if (published !== undefined) {
+    if (scope === 'admin' && published !== undefined) {
       where.published = published
     }
 
@@ -73,9 +74,9 @@ export class ArticleService {
     }
   }
 
-  async getArticleById(id: string) {
-    const article = await prisma.article.findUnique({
-      where: { id },
+  async getArticleById(id: string, scope: Scope = 'public') {
+    const article = await prisma.article.findFirst({
+      where: { id, ...visibilityWhere(scope) },
       include: {
         author: { select: { id: true, name: true, avatar: true } },
         tags: { include: { tag: true } },
