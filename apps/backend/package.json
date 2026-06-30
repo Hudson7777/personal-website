@@ -10,6 +10,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "type-check": "tsc --noEmit",
+    "test": "vitest run",
     "lint": "eslint src --ext ts --report-unused-disable-directives --max-warnings 0",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
@@ -47,6 +48,7 @@
     "marked": "^18.0.5",
     "prisma": "^5.7.1",
     "tsx": "^4.7.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^2.1.9"
   }
 }
