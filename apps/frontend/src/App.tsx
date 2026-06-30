@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -38,15 +38,14 @@ function AdminFallback() {
   )
 }
 
-function AppContent() {
-  const { pathname } = useLocation()
-
+function App() {
   return (
-    <>
+    <Router>
       <ScrollRestoration />
       <ScrollToTop />
-      {/* Key the boundary by route so a render error on one page resets on navigation */}
-      <ErrorBoundary key={pathname}>
+      {/* Top-level catch-all for lazy-load / catastrophic errors. Per-route
+          reset lives inside each Layout, around the page Outlet. */}
+      <ErrorBoundary>
         <Suspense fallback={<AdminFallback />}>
           <Routes>
             {/* Public Routes */}
@@ -89,14 +88,6 @@ function AppContent() {
           </Routes>
         </Suspense>
       </ErrorBoundary>
-    </>
-  )
-}
-
-function App() {
-  return (
-    <Router>
-      <AppContent />
     </Router>
   )
 }

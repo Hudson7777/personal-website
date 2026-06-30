@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
+import ErrorBoundary from './ErrorBoundary'
 import ScrollToTop from './ScrollToTop'
 import { useRevealAll } from '@/hooks/useScrollReveal'
 import ToastContainer from './ToastContainer'
@@ -130,7 +131,9 @@ export default function Layout() {
 
       {/* Main Content */}
       <main className="flex-1">
-        <Outlet />
+        <ErrorBoundary key={location.pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       {/* Footer */}
