@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express'
+import { Response, NextFunction } from 'express'
 import { thoughtService } from '../services/thoughtService'
 import { createThoughtSchema, updateThoughtSchema, queryThoughtsSchema } from '../schemas/thoughtSchema'
 import { sendSuccess, sendPaginated } from '../utils/response'
@@ -16,9 +16,10 @@ export class ThoughtController {
     } catch (error) { next(error) }
   }
 
-  async getThoughtById(req: Request, res: Response, next: NextFunction) {
+  async getThoughtById(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const thought = await thoughtService.getThoughtById(req.params.id)
+      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const thought = await thoughtService.getThoughtById(req.params.id, scope)
       sendSuccess(res, thought, 'Thought retrieved successfully')
     } catch (error) { next(error) }
   }

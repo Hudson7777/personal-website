@@ -46,12 +46,9 @@ export class ThoughtService {
     return { thoughts: thoughts.map(mapThoughtTags), total, page, limit }
   }
 
-  async getThoughtById(id: string, includeUnpublished = false) {
-    const where: any = { id }
-    if (!includeUnpublished) where.published = true
-
+  async getThoughtById(id: string, scope: Scope = 'public') {
     const thought = await prisma.thought.findFirst({
-      where,
+      where: { id, ...visibilityWhere(scope) },
       include: thoughtInclude,
     })
     if (!thought) throw new NotFoundError('Thought')
