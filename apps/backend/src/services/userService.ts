@@ -1,4 +1,6 @@
+import bcryptjs from 'bcryptjs'
 import prisma from '../lib/prisma'
+import { ConflictError } from '../utils/errors'
 
 const profileSelect = {
   id: true,
@@ -6,11 +8,25 @@ const profileSelect = {
   name: true,
   bio: true,
   avatar: true,
+  role: true,
 } as const
 
 export class UserService {
   async findByEmail(email: string) {
     return prisma.user.findUnique({ where: { email } })
+  }
+
+  async createReader(data: { email: string; password: string; name: string }) {
+    const hash = await bcryptjs.hash(data.password, 12)
+    try {
+      return await prisma.user.create({
+        data: { email: data.email, name: data.name, password: hash, role: 'READER' },
+        select: { ...profileSelect, tokenVersion: true },
+      })
+    } catch (error: any) {
+      if (error?.code === 'P2002') throw new ConflictError('Email already registered')
+      throw error
+    }
   }
 
   async getProfile(userId: string) {

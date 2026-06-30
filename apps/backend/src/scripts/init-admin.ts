@@ -41,6 +41,8 @@ async function initAdmin() {
           email,
           password: hashedPassword,
           name: email.split('@')[0], // Use email prefix as name
+          role: 'ADMIN',
+          emailVerified: true,
         },
       })
 

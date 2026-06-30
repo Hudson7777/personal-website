@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { articleController } from '../controllers/articleController'
-import { authMiddleware, adminMiddleware, optionalAuth } from '../middleware/auth'
+import { authMiddleware, requireRole, optionalAuth } from '../middleware/auth'
 import commentsRouter from './comments'
 
 const router = Router()
@@ -14,8 +14,8 @@ router.get('/:id',       optionalAuth, articleController.getArticleById.bind(art
 router.use('/:articleId/comments', commentsRouter)
 
 // Protected writes — require admin auth
-router.post('/',    authMiddleware, adminMiddleware, articleController.createArticle.bind(articleController))
-router.put('/:id',  authMiddleware, adminMiddleware, articleController.updateArticle.bind(articleController))
-router.delete('/:id', authMiddleware, adminMiddleware, articleController.deleteArticle.bind(articleController))
+router.post('/',    authMiddleware, requireRole('ADMIN'), articleController.createArticle.bind(articleController))
+router.put('/:id',  authMiddleware, requireRole('ADMIN'), articleController.updateArticle.bind(articleController))
+router.delete('/:id', authMiddleware, requireRole('ADMIN'), articleController.deleteArticle.bind(articleController))
 
 export default router

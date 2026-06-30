@@ -5,7 +5,6 @@ import { createArticleSchema, updateArticleSchema, queryArticlesSchema } from '.
 import { sendSuccess, sendPaginated, sendError } from '../utils/response'
 import { ValidationError, NotFoundError } from '../utils/errors'
 import { AuthRequest } from '../middleware/auth'
-import { isAdminEmail } from '../utils/adminEmails'
 import { Scope } from '../lib/visibility'
 
 /**
@@ -19,7 +18,7 @@ export class ArticleController {
   async getArticles(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const query = queryArticlesSchema.parse(req.query)
-      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const scope: Scope = req.user?.role === 'ADMIN' ? 'admin' : 'public'
       const { articles, total, page, limit } = await articleService.getArticles(query, scope)
 
       sendPaginated(res, articles, total, page, limit, 'Articles retrieved successfully')
@@ -35,7 +34,7 @@ export class ArticleController {
   async getArticleById(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params
-      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const scope: Scope = req.user?.role === 'ADMIN' ? 'admin' : 'public'
       const article = await articleService.getArticleById(id, scope)
       sendSuccess(res, article, 'Article retrieved successfully')
     } catch (error) {

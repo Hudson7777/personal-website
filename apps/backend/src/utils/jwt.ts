@@ -1,8 +1,11 @@
 import jwt from 'jsonwebtoken'
+import type { UserRole } from '@prisma/client'
 
 export interface TokenPayload {
   id: string
   email: string
+  role: UserRole
+  tokenVersion: number
 }
 
 const getJwtSecret = (): string => {

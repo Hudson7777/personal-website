@@ -6,5 +6,3 @@ export const getAdminEmails = (): string[] =>
     .split(',')
     .map(email => email.trim())
     .filter(Boolean)
-
-export const isAdminEmail = (email: string): boolean => getAdminEmails().includes(email)

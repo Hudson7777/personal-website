@@ -2,7 +2,6 @@ import { Response, NextFunction } from 'express'
 import { AuthRequest } from '../middleware/auth'
 import { commentService } from '../services/commentService'
 import { createCommentSchema, updateCommentSchema } from '../schemas/commentSchema'
-import { isAdminEmail } from '../utils/adminEmails'
 import { sendSuccess, sendError } from '../utils/response'
 import { Scope } from '../lib/visibility'
 
@@ -14,7 +13,7 @@ export class CommentController {
   async getComments(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { articleId } = req.params
-      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const scope: Scope = req.user?.role === 'ADMIN' ? 'admin' : 'public'
 
       const comments = await commentService.getCommentsByArticleId(articleId, scope)
       sendSuccess(res, comments, 'Comments retrieved successfully')
@@ -86,7 +85,7 @@ export class CommentController {
       const { commentId } = req.params
 
       // Check if user is admin
-      const isAdmin = isAdminEmail(req.user.email)
+      const isAdmin = req.user.role === 'ADMIN'
 
       await commentService.deleteComment(commentId, req.user.id, isAdmin)
 

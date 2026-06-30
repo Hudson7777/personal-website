@@ -12,18 +12,28 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum UserRole {
+  READER
+  ADMIN
+}
+
 model User {
-  id        String     @id @default(cuid())
-  email     String     @unique
-  password  String
-  name      String
-  bio       String?
-  avatar    String?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  articles  Article[]
-  thoughts  Thought[]
-  comments  Comment[]
+  id            String     @id @default(cuid())
+  email         String     @unique
+  password      String
+  name          String
+  bio           String?
+  avatar        String?
+  role          UserRole   @default(READER)
+  tokenVersion  Int        @default(0) // 自增即吊销该用户所有已签发的 token
+  emailVerified Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  articles      Article[]
+  thoughts      Thought[]
+  comments      Comment[]
+
+  @@index([role])
 }
 
 enum ArticleCategory {

@@ -3,14 +3,13 @@ import { thoughtService } from '../services/thoughtService'
 import { createThoughtSchema, updateThoughtSchema, queryThoughtsSchema } from '../schemas/thoughtSchema'
 import { sendSuccess, sendPaginated } from '../utils/response'
 import { AuthRequest } from '../middleware/auth'
-import { isAdminEmail } from '../utils/adminEmails'
 import { Scope } from '../lib/visibility'
 
 export class ThoughtController {
   async getThoughts(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const query = queryThoughtsSchema.parse(req.query)
-      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const scope: Scope = req.user?.role === 'ADMIN' ? 'admin' : 'public'
       const { thoughts, total, page, limit } = await thoughtService.getThoughts(query, scope)
       sendPaginated(res, thoughts, total, page, limit, 'Thoughts retrieved successfully')
     } catch (error) { next(error) }
@@ -18,7 +17,7 @@ export class ThoughtController {
 
   async getThoughtById(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const scope: Scope = req.user && isAdminEmail(req.user.email) ? 'admin' : 'public'
+      const scope: Scope = req.user?.role === 'ADMIN' ? 'admin' : 'public'
       const thought = await thoughtService.getThoughtById(req.params.id, scope)
       sendSuccess(res, thought, 'Thought retrieved successfully')
     } catch (error) { next(error) }

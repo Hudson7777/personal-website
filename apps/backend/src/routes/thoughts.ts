@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { thoughtController } from '../controllers/thoughtController'
-import { authMiddleware, adminMiddleware, optionalAuth } from '../middleware/auth'
+import { authMiddleware, requireRole, optionalAuth } from '../middleware/auth'
 
 const router = Router()
 
@@ -9,8 +9,8 @@ router.get('/', optionalAuth, thoughtController.getThoughts.bind(thoughtControll
 router.get('/:id', optionalAuth, thoughtController.getThoughtById.bind(thoughtController))
 
 // Protected
-router.post('/', authMiddleware, adminMiddleware, thoughtController.createThought.bind(thoughtController))
-router.put('/:id', authMiddleware, adminMiddleware, thoughtController.updateThought.bind(thoughtController))
-router.delete('/:id', authMiddleware, adminMiddleware, thoughtController.deleteThought.bind(thoughtController))
+router.post('/', authMiddleware, requireRole('ADMIN'), thoughtController.createThought.bind(thoughtController))
+router.put('/:id', authMiddleware, requireRole('ADMIN'), thoughtController.updateThought.bind(thoughtController))
+router.delete('/:id', authMiddleware, requireRole('ADMIN'), thoughtController.deleteThought.bind(thoughtController))
 
 export default router
