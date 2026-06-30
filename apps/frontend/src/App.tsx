@@ -4,6 +4,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import ScrollToTop from './components/ScrollToTop'
+import ScrollRestoration from './components/ScrollRestoration'
 import Home from './pages/Home'
 import Articles from './pages/Articles'
 import Photography from './pages/Photography'
@@ -39,9 +40,12 @@ function AdminFallback() {
 
 function App() {
   return (
-    <ErrorBoundary>
-      <Router>
-        <ScrollToTop />
+    <Router>
+      <ScrollRestoration />
+      <ScrollToTop />
+      {/* Top-level catch-all for lazy-load / catastrophic errors. Per-route
+          reset lives inside each Layout, around the page Outlet. */}
+      <ErrorBoundary>
         <Suspense fallback={<AdminFallback />}>
           <Routes>
             {/* Public Routes */}
@@ -83,8 +87,8 @@ function App() {
             </Route>
           </Routes>
         </Suspense>
-      </Router>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </Router>
   )
 }
 

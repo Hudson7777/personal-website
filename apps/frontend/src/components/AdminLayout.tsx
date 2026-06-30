@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/auth'
 import { cn } from '@/lib/utils'
+import ErrorBoundary from './ErrorBoundary'
 
 export default function AdminLayout() {
   const location = useLocation()
@@ -67,7 +68,9 @@ export default function AdminLayout() {
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
         <div className="p-8">
-          <Outlet />
+          <ErrorBoundary key={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
     </div>
