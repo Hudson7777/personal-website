@@ -1,6 +1,6 @@
 import bcryptjs from 'bcryptjs'
 import prisma from '../lib/prisma'
-import { ConflictError } from '../utils/errors'
+import { ConflictError, getErrorCode } from '../utils/errors'
 
 const profileSelect = {
   id: true,
@@ -23,8 +23,8 @@ export class UserService {
         data: { email: data.email, name: data.name, password: hash, role: 'READER' },
         select: { ...profileSelect, tokenVersion: true },
       })
-    } catch (error: any) {
-      if (error?.code === 'P2002') throw new ConflictError('Email already registered')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2002') throw new ConflictError('Email already registered')
       throw error
     }
   }

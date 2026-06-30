@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { uploadService } from '../services/uploadService'
-import { sendSuccess, sendError } from '../utils/response'
+import { sendSuccess } from '../utils/response'
 
 /**
  * 上传控制器
@@ -12,7 +12,7 @@ export class UploadController {
    */
   async uploadFile(req: Request, res: Response, next: NextFunction) {
     try {
-      const file = (req as any).file
+      const file = (req as Request & { file?: Express.Multer.File }).file
       const result = await uploadService.uploadFile(file)
       sendSuccess(res, result, 'File uploaded successfully', 201)
     } catch (error) {
@@ -26,7 +26,7 @@ export class UploadController {
    */
   async uploadFiles(req: Request, res: Response, next: NextFunction) {
     try {
-      const files = (req as any).files
+      const files = (req as Request & { files?: Express.Multer.File[] }).files
       const results = await uploadService.uploadFiles(files)
       sendSuccess(res, results, 'Files uploaded successfully', 201)
     } catch (error) {

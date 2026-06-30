@@ -44,6 +44,7 @@ export default function ArticleDetail() {
     if (article?.id) {
       loadComments()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [article?.id])
 
   const loadComments = async () => {

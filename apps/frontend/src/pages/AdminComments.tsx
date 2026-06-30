@@ -43,6 +43,7 @@ export default function AdminComments() {
 
   useEffect(() => {
     fetchComments(page, status)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, status])
 
   const fetchComments = async (p: number, s: '' | CommentStatus) => {

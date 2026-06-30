@@ -1,6 +1,6 @@
 import prisma from '../lib/prisma'
 import { CreateAlbumInput, UpdateAlbumInput, UpdatePhotoInput } from '../schemas/albumSchema'
-import { NotFoundError, ValidationError } from '../utils/errors'
+import { NotFoundError, ValidationError, getErrorCode } from '../utils/errors'
 import { deleteUploadedFile } from '../middleware/upload'
 
 // 封面在数据库里是 coverPhotoId 外键，对外 API 仍暴露 coverImage（URL 字符串）
@@ -85,8 +85,8 @@ export class AlbumService {
         include: { ...coverPhotoInclude, photos: true },
       })
       return mapCoverImage(album)
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Album')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Album')
       throw error
     }
   }

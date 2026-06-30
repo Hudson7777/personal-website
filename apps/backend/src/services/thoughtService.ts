@@ -1,6 +1,7 @@
+import { Prisma } from '@prisma/client'
 import prisma from '../lib/prisma'
 import { CreateThoughtInput, UpdateThoughtInput, QueryThoughtsInput } from '../schemas/thoughtSchema'
-import { NotFoundError } from '../utils/errors'
+import { NotFoundError, getErrorCode } from '../utils/errors'
 import { visibilityWhere, Scope } from '../lib/visibility'
 
 const thoughtInclude = {
@@ -8,13 +9,17 @@ const thoughtInclude = {
   tags: { include: { tag: true } },
 } as const
 
-function mapThoughtTags(thought: any) {
+function mapThoughtTags<T extends {
+  tags?: { tag: unknown }[]
+  excerpt?: string | null
+  content: string
+}>(thought: T) {
   return {
     ...thought,
-    tags: thought.tags?.map((tt: any) => tt.tag) ?? [],
+    tags: thought.tags?.map((tt) => tt.tag) ?? [],
     excerpt: thought.excerpt || thought.content
       .replace(/<[^>]*>/g, '')
-      .replace(/[{}\[\]",:]/g, ' ')
+      .replace(/[{}[\]",:]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 250),
@@ -26,7 +31,7 @@ export class ThoughtService {
     const { page, limit, tagSlug, published } = query
     const skip = (page - 1) * limit
 
-    const where: any = { ...visibilityWhere(scope) }
+    const where: Prisma.ThoughtWhereInput = { ...visibilityWhere(scope) }
     if (scope === 'admin' && published !== undefined) where.published = published
     if (tagSlug) {
       where.tags = { some: { tag: { slug: tagSlug } } }
@@ -83,8 +88,8 @@ export class ThoughtService {
         },
         include: thoughtInclude,
       }))
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Thought')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Thought')
       throw error
     }
   }
@@ -92,8 +97,8 @@ export class ThoughtService {
   async deleteThought(id: string) {
     try {
       await prisma.thought.delete({ where: { id } })
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Thought')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Thought')
       throw error
     }
   }

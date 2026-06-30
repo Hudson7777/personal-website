@@ -21,7 +21,7 @@ async function main() {
       FROM information_schema.tables
       WHERE table_schema = 'public'
     `
-    console.log(`Found ${(tables as any[]).length} tables\n`)
+    console.log(`Found ${(tables as unknown[]).length} tables\n`)
 
     console.log('3. Checking if data needs to be initialized...')
     const userCount = await prisma.user.count()

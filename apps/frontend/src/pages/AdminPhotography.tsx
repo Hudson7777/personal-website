@@ -68,7 +68,7 @@ export default function AdminPhotography() {
   const { items: albums, isLoading, handleDelete } = useAdminList<AlbumRow>({
     listEndpoint: '/admin/albums',
     itemEndpoint: '/albums',
-    getItems: data => data.data || [],
+    getItems: data => (data as { data: AlbumRow[] }).data || [],
     fetchErrorMessage: 'Failed to fetch albums',
     delete: {
       confirmMessage: '确认删除这个相册？相册内所有照片将一并删除。',

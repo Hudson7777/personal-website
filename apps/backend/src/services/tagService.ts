@@ -1,6 +1,7 @@
+import { Prisma } from '@prisma/client'
 import prisma from '../lib/prisma'
 import { CreateTagInput, UpdateTagInput } from '../schemas/tagSchema'
-import { NotFoundError, ConflictError } from '../utils/errors'
+import { NotFoundError, ConflictError, getErrorCode } from '../utils/errors'
 
 function toSlug(name: string): string {
   return name
@@ -32,14 +33,14 @@ export class TagService {
       return await prisma.tag.create({
         data: { name: data.name, slug, color: data.color },
       })
-    } catch (error: any) {
-      if (error?.code === 'P2002') throw new ConflictError(`Tag "${data.name}" already exists`)
+    } catch (error) {
+      if (getErrorCode(error) === 'P2002') throw new ConflictError(`Tag "${data.name}" already exists`)
       throw error
     }
   }
 
   async updateTag(id: string, data: UpdateTagInput) {
-    const updateData: any = {}
+    const updateData: Prisma.TagUpdateInput = {}
     if (data.name !== undefined) {
       updateData.name = data.name
       updateData.slug = toSlug(data.name)
@@ -48,9 +49,9 @@ export class TagService {
 
     try {
       return await prisma.tag.update({ where: { id }, data: updateData })
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Tag')
-      if (error?.code === 'P2002') throw new ConflictError(`Tag name already exists`)
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Tag')
+      if (getErrorCode(error) === 'P2002') throw new ConflictError(`Tag name already exists`)
       throw error
     }
   }
@@ -58,8 +59,8 @@ export class TagService {
   async deleteTag(id: string) {
     try {
       await prisma.tag.delete({ where: { id } })
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Tag')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Tag')
       throw error
     }
   }

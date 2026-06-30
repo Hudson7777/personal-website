@@ -24,6 +24,7 @@ export default function AdminTags() {
   const [newColor, setNewColor] = useState('')
   const toast = useToast()
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { fetchTags() }, [])
 
   const fetchTags = async () => {

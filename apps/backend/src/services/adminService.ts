@@ -1,6 +1,6 @@
 import { CommentStatus } from '@prisma/client'
 import prisma from '../lib/prisma'
-import { NotFoundError } from '../utils/errors'
+import { NotFoundError, getErrorCode } from '../utils/errors'
 
 const authorSelect = { select: { id: true, name: true, email: true, avatar: true } }
 const articleSelect = { select: { id: true, title: true, category: true } }
@@ -61,8 +61,8 @@ export class AdminService {
         data: { status },
         include: { author: authorSelect, article: articleSelect },
       })
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Comment')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Comment')
       throw error
     }
   }
@@ -71,8 +71,8 @@ export class AdminService {
   async deleteComment(id: string) {
     try {
       await prisma.comment.update({ where: { id }, data: { deletedAt: new Date() } })
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Comment')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Comment')
       throw error
     }
   }

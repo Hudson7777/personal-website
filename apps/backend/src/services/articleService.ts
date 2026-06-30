@@ -1,19 +1,24 @@
+import { Prisma } from '@prisma/client'
 import prisma from '../lib/prisma'
 import { CreateArticleInput, UpdateArticleInput, QueryArticlesInput } from '../schemas/articleSchema'
-import { NotFoundError } from '../utils/errors'
+import { NotFoundError, getErrorCode } from '../utils/errors'
 import { visibilityWhere, Scope } from '../lib/visibility'
 
 // Keep in sync with computeReadTime in packages/shared/src/types.ts (200 wpm)
 function calculateReadTime(content: string): number {
-  const text = content.replace(/<[^>]*>/g, '').replace(/[{}\[\]",:]/g, ' ')
+  const text = content.replace(/<[^>]*>/g, '').replace(/[{}[\]",:]/g, ' ')
   const words = text.split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.ceil(words / 200))
 }
 
-function mapArticleTags(article: any) {
+function mapArticleTags<T extends {
+  tags?: { tag: unknown }[]
+  comments?: unknown[]
+  _count?: { comments: number } | null
+}>(article: T) {
   return {
     ...article,
-    tags: article.tags?.map((at: any) => at.tag) ?? [],
+    tags: article.tags?.map((at) => at.tag) ?? [],
     commentCount: article._count?.comments ?? article.comments?.length ?? 0,
   }
 }
@@ -28,7 +33,7 @@ export class ArticleService {
   async getArticles(query: QueryArticlesInput, scope: Scope = 'public') {
     const { page, limit, category, published, search, sort } = query
 
-    const where: any = { ...visibilityWhere(scope) }
+    const where: Prisma.ArticleWhereInput = { ...visibilityWhere(scope) }
 
     if (category) {
       where.category = category
@@ -48,7 +53,7 @@ export class ArticleService {
 
     const skip = (page - 1) * limit
 
-    let orderBy: any = { createdAt: 'desc' }
+    let orderBy: Prisma.ArticleOrderByWithRelationInput = { createdAt: 'desc' }
     if (sort === 'oldest') {
       orderBy = { createdAt: 'asc' }
     } else if (sort === 'popular') {
@@ -67,7 +72,7 @@ export class ArticleService {
     ])
 
     return {
-      articles: articles.map((article: any) => mapArticleTags(article)),
+      articles: articles.map((article) => mapArticleTags(article)),
       total,
       page,
       limit,
@@ -139,8 +144,8 @@ export class ArticleService {
       })
 
       return mapArticleTags(article)
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Article')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Article')
       throw error
     }
   }
@@ -150,8 +155,8 @@ export class ArticleService {
       await prisma.article.delete({
         where: { id },
       })
-    } catch (error: any) {
-      if (error?.code === 'P2025') throw new NotFoundError('Article')
+    } catch (error) {
+      if (getErrorCode(error) === 'P2025') throw new NotFoundError('Article')
       throw error
     }
   }
@@ -177,7 +182,7 @@ export class ArticleService {
       include: articleInclude,
     })
 
-    return relatedArticles.map((a: any) => mapArticleTags(a))
+    return relatedArticles.map((a) => mapArticleTags(a))
   }
 }
 

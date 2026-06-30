@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken'
+import jwt, { SignOptions } from 'jsonwebtoken'
 import type { UserRole } from '@prisma/client'
 
 export interface TokenPayload {
@@ -25,15 +25,17 @@ const getRefreshSecret = (): string => {
 }
 
 export const generateAccessToken = (payload: TokenPayload): string => {
-  return jwt.sign(payload, getJwtSecret(), {
-    expiresIn: process.env.JWT_EXPIRES_IN || '30m',
-  } as any)
+  const options: SignOptions = {
+    expiresIn: (process.env.JWT_EXPIRES_IN || '30m') as SignOptions['expiresIn'],
+  }
+  return jwt.sign(payload, getJwtSecret(), options)
 }
 
 export const generateRefreshToken = (payload: TokenPayload): string => {
-  return jwt.sign(payload, getRefreshSecret(), {
-    expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '90d',
-  } as any)
+  const options: SignOptions = {
+    expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || '90d') as SignOptions['expiresIn'],
+  }
+  return jwt.sign(payload, getRefreshSecret(), options)
 }
 
 export const verifyAccessToken = (token: string): TokenPayload | null => {

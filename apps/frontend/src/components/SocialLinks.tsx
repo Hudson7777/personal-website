@@ -99,6 +99,7 @@ const SocialLinks: React.FC<SocialLinksProps> = ({
 }
 
 // Predefined social icons
+// eslint-disable-next-line react-refresh/only-export-components
 export const socialIcons = {
   github: (
     <svg fill="currentColor" viewBox="0 0 24 24">

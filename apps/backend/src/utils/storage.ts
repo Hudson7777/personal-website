@@ -43,17 +43,17 @@ export class LocalStorageService implements StorageService {
 
 // OSS Storage Service (placeholder for future implementation)
 export class OSSStorageService implements StorageService {
-  async upload(file: Express.Multer.File): Promise<string> {
+  async upload(_file: Express.Multer.File): Promise<string> {
     // TODO: Implement OSS upload
     throw new Error('OSS storage not implemented yet')
   }
 
-  async delete(url: string): Promise<void> {
+  async delete(_url: string): Promise<void> {
     // TODO: Implement OSS delete
     throw new Error('OSS storage not implemented yet')
   }
 
-  getUrl(key: string): string {
+  getUrl(_key: string): string {
     // TODO: Implement OSS URL generation
     throw new Error('OSS storage not implemented yet')
   }

@@ -28,6 +28,7 @@ const ScrollToTop: React.FC<ScrollToTopProps> = ({ threshold = 300 }) => {
     return () => {
       window.removeEventListener('scroll', toggleVisibility)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [threshold])
 
   return (

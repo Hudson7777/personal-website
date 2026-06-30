@@ -47,6 +47,7 @@ export default function AdminAlbumEditor() {
       })
       .catch(err => toast.error(err instanceof Error ? err.message : 'Failed to load album'))
       .finally(() => setIsLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isEdit])
 
   const handleSubmit = async (e: React.FormEvent) => {

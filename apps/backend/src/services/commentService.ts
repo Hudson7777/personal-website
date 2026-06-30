@@ -1,5 +1,5 @@
 import prisma from '../lib/prisma'
-import { PrismaClient, Comment } from '@prisma/client'
+import { Comment, Prisma } from '@prisma/client'
 import { visibilityWhere, Scope } from '../lib/visibility'
 import { NotFoundError, ForbiddenError, ValidationError } from '../utils/errors'
 import { isLikelySpam } from '../lib/antispam'
@@ -33,7 +33,7 @@ class CommentService {
     }
 
     // 公开 scope 仅返回 VISIBLE 评论；admin scope 返回全部状态（含 PENDING/HIDDEN/SPAM）
-    const where: any = { articleId }
+    const where: Prisma.CommentWhereInput = { articleId }
     if (scope === 'public') where.status = 'VISIBLE'
 
     const comments = await prisma.comment.findMany({

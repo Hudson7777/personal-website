@@ -1,4 +1,15 @@
 /**
+ * 从未知错误中安全取出 Prisma 错误码（如 P2025 / P2002），非对象或无 code 时返回 undefined。
+ */
+export function getErrorCode(error: unknown): string | undefined {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code: unknown }).code
+    return typeof code === 'string' ? code : undefined
+  }
+  return undefined
+}
+
+/**
  * 自定义错误类
  */
 export class AppError extends Error {

@@ -118,21 +118,28 @@ app.use((req: Request, res: Response) => {
   sendError(res, 'Not Found', `Route ${req.path} not found`, 404)
 })
 
-// Global error handling middleware
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+// Global error handling middleware (4-arg arity required for Express to treat as error handler)
+app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+  const e = err as {
+    name?: string
+    message?: string
+    code?: string
+    errors?: Array<{ path: (string | number)[]; message: string }>
+  }
+
   // Safe logging — avoid util.inspect crashing on complex Zod/Prisma error objects
   try {
-    console.error('[Error]', err?.name, err?.message, err?.code, err?.errors?.[0])
+    console.error('[Error]', e?.name, e?.message, e?.code, e?.errors?.[0])
   } catch {
     console.error('[Error] (could not format error)')
   }
 
   // Handle Prisma errors
-  if (err.code === 'P2025') {
+  if (e.code === 'P2025') {
     return sendError(res, 'Not Found', 'Resource not found', 404)
   }
 
-  if (err.code === 'P2002') {
+  if (e.code === 'P2002') {
     return sendError(res, 'Conflict', 'Unique constraint violation', 409)
   }
 
@@ -142,15 +149,15 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   }
 
   // Handle validation errors
-  if (err.name === 'ZodError') {
-    const message = err.errors.map((e: any) => `${e.path.join('.')}: ${e.message}`).join(', ')
+  if (e.name === 'ZodError') {
+    const message = (e.errors ?? []).map((er) => `${er.path.join('.')}: ${er.message}`).join(', ')
     return sendError(res, 'Validation Error', message, 400)
   }
 
   // Default error — hide internals in production
   const message = process.env.NODE_ENV === 'production'
     ? 'An unexpected error occurred'
-    : err.message || 'An unexpected error occurred'
+    : e.message || 'An unexpected error occurred'
   sendError(res, 'Internal Server Error', message, 500)
 })
 

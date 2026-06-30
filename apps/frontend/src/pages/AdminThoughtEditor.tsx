@@ -77,6 +77,7 @@ export default function AdminThoughtEditor() {
       })
       .catch(err => toast.error(err instanceof Error ? err.message : 'Failed to load'))
       .finally(() => setIsLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isEdit, editor])
 
   const toggleTag = (tagId: string) => {

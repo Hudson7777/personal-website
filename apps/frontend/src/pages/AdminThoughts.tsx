@@ -18,7 +18,7 @@ function getDisplayTitle(thought: ThoughtRow): string {
   // Strip markup and take first 40 chars
   const text = thought.content
     .replace(/<[^>]*>/g, '')
-    .replace(/[{}\[\]",:]/g, ' ')
+    .replace(/[{}[\]",:]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
   return text.slice(0, 40) + (text.length > 40 ? '...' : '')
@@ -63,7 +63,7 @@ export default function AdminThoughts() {
   const { items: thoughts, isLoading, handleDelete, handleTogglePublish } = useAdminList<ThoughtRow>({
     listEndpoint: '/thoughts?limit=100',
     itemEndpoint: '/thoughts',
-    getItems: data => data.data.items || [],
+    getItems: data => (data as { data: { items: ThoughtRow[] } }).data.items || [],
     fetchErrorMessage: 'Failed to fetch thoughts',
     delete: {
       confirmMessage: '确认删除这条随想？',

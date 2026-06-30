@@ -54,7 +54,7 @@ export default function AdminArticles() {
   const { items: articles, isLoading, handleDelete, handleTogglePublish } = useAdminList<Article>({
     listEndpoint: '/articles?limit=100',
     itemEndpoint: '/articles',
-    getItems: data => data.data.items || [],
+    getItems: data => (data as { data: { items: Article[] } }).data.items || [],
     fetchErrorMessage: 'Failed to fetch articles',
     delete: {
       confirmMessage: 'Are you sure you want to delete this article?',

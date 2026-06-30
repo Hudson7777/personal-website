@@ -30,6 +30,15 @@ interface PhotoItem {
   uploadProgress?: number
 }
 
+// 后端返回的照片形状（子集）
+interface ApiPhoto {
+  id: string
+  url: string
+  title?: string | null
+  caption?: string | null
+  sortOrder: number
+}
+
 interface SortablePhotoProps {
   photo: PhotoItem
   isCover: boolean
@@ -144,7 +153,7 @@ export default function AdminAlbumPhotos() {
         const album = res.data.data
         setAlbumTitle(album.title || '')
         setCoverImageState(album.coverImage || null)
-        setPhotos((album.photos || []).map((p: any) => ({
+        setPhotos((album.photos || []).map((p: ApiPhoto) => ({
           id: p.id,
           url: p.url,
           title: p.title || '',
@@ -154,6 +163,7 @@ export default function AdminAlbumPhotos() {
       })
       .catch(err => toast.error(err instanceof Error ? err.message : 'Failed to load album'))
       .finally(() => setIsLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [albumId])
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
@@ -186,7 +196,7 @@ export default function AdminAlbumPhotos() {
         },
       })
 
-      const newPhotos: PhotoItem[] = res.data.data.map((p: any) => ({
+      const newPhotos: PhotoItem[] = res.data.data.map((p: ApiPhoto) => ({
         id: p.id,
         url: p.url,
         title: p.title || '',
@@ -204,6 +214,7 @@ export default function AdminAlbumPhotos() {
       setPhotos(prev => prev.filter(p => !p.uploading))
       toast.error(err instanceof Error ? err.message : 'Upload failed')
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [albumId, photos.length])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({

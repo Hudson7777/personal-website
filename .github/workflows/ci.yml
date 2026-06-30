@@ -29,8 +29,9 @@ jobs:
       - name: Type check
         run: pnpm type-check
 
-      # NOTE: lint 暂未纳入 CB 门禁——仓库存在 ~38 处历史 no-explicit-any（既有 catch(error:any) 约定），
-      # 属独立清理任务，清干净后再加回 `pnpm lint`。
+      - name: Lint
+        run: pnpm lint
+
       - name: Build
         run: pnpm build
 

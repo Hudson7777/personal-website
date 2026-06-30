@@ -18,8 +18,8 @@ interface UseAdminListOptions<T> {
   listEndpoint: string
   /** 单条操作（删除/发布）的资源前缀，例如 '/articles' */
   itemEndpoint: string
-  /** 从 axios response.data 中取出列表项 */
-  getItems: (responseData: any) => T[]
+  /** 从 axios response.data 中取出列表项（调用方按各自响应形状自行断言） */
+  getItems: (responseData: unknown) => T[]
   fetchErrorMessage: string
   delete: DeleteConfig
   togglePublish?: TogglePublishConfig
