@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import ScrollToTop from './components/ScrollToTop'
+import ScrollRestoration from './components/ScrollRestoration'
 import Home from './pages/Home'
 import Articles from './pages/Articles'
 import Photography from './pages/Photography'
@@ -37,11 +38,15 @@ function AdminFallback() {
   )
 }
 
-function App() {
+function AppContent() {
+  const { pathname } = useLocation()
+
   return (
-    <ErrorBoundary>
-      <Router>
-        <ScrollToTop />
+    <>
+      <ScrollRestoration />
+      <ScrollToTop />
+      {/* Key the boundary by route so a render error on one page resets on navigation */}
+      <ErrorBoundary key={pathname}>
         <Suspense fallback={<AdminFallback />}>
           <Routes>
             {/* Public Routes */}
@@ -83,8 +88,16 @@ function App() {
             </Route>
           </Routes>
         </Suspense>
-      </Router>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
   )
 }
 

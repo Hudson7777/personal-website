@@ -37,7 +37,11 @@ export default function PhotoLightbox({ photos, initialIndex, open, onOpenChange
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/95 z-50" />
         <Dialog.Content className="fixed inset-0 z-50 flex flex-col items-center justify-center focus:outline-none">
-          <Dialog.Close className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
+          <Dialog.Title className="sr-only">图片预览</Dialog.Title>
+          <Dialog.Close
+            aria-label="关闭"
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+          >
             <span className="text-lg">✕</span>
           </Dialog.Close>
 
@@ -61,6 +65,7 @@ export default function PhotoLightbox({ photos, initialIndex, open, onOpenChange
           {currentIndex > 0 && (
             <button
               onClick={prev}
+              aria-label="上一张"
               className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
             >
               ←
@@ -70,6 +75,7 @@ export default function PhotoLightbox({ photos, initialIndex, open, onOpenChange
           {currentIndex < photos.length - 1 && (
             <button
               onClick={next}
+              aria-label="下一张"
               className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
             >
               →

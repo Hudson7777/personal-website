@@ -7,17 +7,16 @@ interface Props {
 
 interface State {
   hasError: boolean
-  error: Error | null
 }
 
 export default class ErrorBoundary extends React.Component<Props, State> {
   constructor(props: Props) {
     super(props)
-    this.state = { hasError: false, error: null }
+    this.state = { hasError: false }
   }
 
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error }
+  static getDerivedStateFromError(): State {
+    return { hasError: true }
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
@@ -39,7 +38,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
             </div>
             <h2 className="text-xl font-semibold text-foreground">Something went wrong</h2>
             <p className="text-sm text-muted-foreground">
-              {this.state.error?.message || 'An unexpected error occurred.'}
+              An unexpected error occurred. Please try reloading the page.
             </p>
             <button
               onClick={() => window.location.reload()}
