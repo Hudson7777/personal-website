@@ -80,8 +80,9 @@ export class AuthController {
         return sendError(res, 'Unauthorized', 'Invalid refresh token', 401)
       }
 
-      // Generate new access token
-      const accessToken = generateAccessToken(payload)
+      // Generate new access token — strip iat/exp from the verified payload
+      // before re-signing, otherwise jwt.sign(expiresIn) throws (H-1)
+      const accessToken = generateAccessToken({ id: payload.id, email: payload.email })
 
       sendSuccess(
         res,
