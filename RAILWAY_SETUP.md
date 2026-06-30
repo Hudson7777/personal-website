@@ -76,10 +76,16 @@
    ```
    NODE_ENV=production
    PORT=3001
-   JWT_SECRET=your-production-secret-key-change-this-to-random-string
-   JWT_EXPIRES_IN=7d
+   JWT_SECRET=<32+ 位强随机串，见下方生成命令>
+   JWT_REFRESH_SECRET=<另一个 32+ 位强随机串>
+   JWT_EXPIRES_IN=30m
+   JWT_REFRESH_EXPIRES_IN=90d
    CORS_ORIGIN=https://your-frontend-domain.com
+   ADMIN_EMAILS=you@example.com
+   ADMIN_PASSWORD=<强密码>
+   DIRECT_URL=<Neon 非 pooler 直连串，仅供 prisma migrate>
    ```
+   > ⚠️ `JWT_REFRESH_SECRET`、`ADMIN_EMAILS`、`DIRECT_URL` 缺一不可——后端启动会强校验，缺失即 `exit(1)`、配合 railway 重启策略形成崩溃循环。`DATABASE_URL` 建议带 `?pgbouncer=true`。
 
 3. **连接数据库**
    - 点击 `+ New Variable`

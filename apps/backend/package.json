@@ -19,6 +19,7 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx src/scripts/seed.ts",
     "db:init-admin": "tsx src/scripts/init-admin.ts",
+    "db:reset-admin": "tsx src/scripts/reset-admin.ts",
     "db:init-production": "tsx src/scripts/init-production.ts"
   },
   "dependencies": {

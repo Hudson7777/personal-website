@@ -46,7 +46,11 @@
 - [ ] `NODE_ENV` 设置为 `production`
 - [ ] `PORT` 设置为 `3001`
 - [ ] `CORS_ORIGIN` 已设置
-- [ ] `JWT_SECRET` 已设置为强密钥
+- [ ] `JWT_SECRET` 已设置为强密钥（≥32 位随机）
+- [ ] `JWT_REFRESH_SECRET` 已设置为强密钥（≥32 位随机，必填，缺失启动失败）
+- [ ] `ADMIN_EMAILS` 已设置（必填，缺失启动失败）
+- [ ] `ADMIN_PASSWORD` 已设置为强密码
+- [ ] `DIRECT_URL` 已设置（Neon 非 pooler 直连串，prisma migrate 必需）
 
 ### 部署和初始化
 - [ ] 后端已部署成功

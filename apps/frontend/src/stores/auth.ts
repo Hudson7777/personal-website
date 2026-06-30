@@ -1,5 +1,8 @@
 import { create } from 'zustand'
 
+// 与 axios 实例（lib/api.ts）一致：生产用 VITE_API_URL（跨域 Railway），开发回落到 /api（Vite 代理）
+const API_BASE = import.meta.env.VITE_API_URL || '/api'
+
 export interface User {
   id: string
   email: string
@@ -33,7 +36,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   login: async (email: string, password: string) => {
     set({ isLoading: true, error: null })
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -87,7 +90,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     }
 
     try {
-      const response = await fetch('/api/auth/refresh', {
+      const response = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),

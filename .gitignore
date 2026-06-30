@@ -20,6 +20,7 @@ out/
 .env.development.local
 .env.test.local
 .env.production.local
+apps/backend/.env.production
 
 # Logs
 npm-debug.log*

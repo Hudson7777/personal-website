@@ -8,7 +8,11 @@ async function initAdmin() {
     console.log('🔐 Initializing admin accounts...')
 
     const adminEmails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim())
-    const adminPassword = process.env.ADMIN_PASSWORD || 'XuhaoraN2000'
+    const adminPassword = process.env.ADMIN_PASSWORD
+    if (!adminPassword) {
+      console.error('❌ ADMIN_PASSWORD environment variable is required')
+      process.exit(1)
+    }
 
     if (adminEmails.length === 0) {
       console.error('❌ ADMIN_EMAILS environment variable is not set')

@@ -34,13 +34,19 @@
 3. 添加以下环境变量：
 
 ```
-DATABASE_URL=postgresql://postgres:PASSWORD@HOST:PORT/railway
+DATABASE_URL=postgresql://postgres:PASSWORD@HOST:PORT/railway?pgbouncer=true
+DIRECT_URL=postgresql://postgres:PASSWORD@HOST:PORT/railway
 NODE_ENV=production
-CORS_ORIGIN=http://localhost:5173
-JWT_SECRET=your-production-secret-key
-JWT_EXPIRES_IN=7d
+CORS_ORIGIN=https://your-frontend-domain.com
+JWT_SECRET=<32+ 位强随机串>
+JWT_REFRESH_SECRET=<另一个 32+ 位强随机串>
+JWT_EXPIRES_IN=30m
+JWT_REFRESH_EXPIRES_IN=90d
+ADMIN_EMAILS=you@example.com
+ADMIN_PASSWORD=<强密码>
 PORT=3001
 ```
+> ⚠️ 后端启动强校验：缺 `JWT_REFRESH_SECRET` / `ADMIN_EMAILS` / `DIRECT_URL` 会 `exit(1)`，配合 railway 重启策略形成崩溃循环。
 
 **获取 DATABASE_URL：**
 - 点击 PostgreSQL 服务

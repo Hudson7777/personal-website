@@ -29,8 +29,24 @@ if (missingEnvs.length > 0) {
   process.exit(1)
 }
 
+// Reject weak/placeholder JWT secrets in production
+if (process.env.NODE_ENV === 'production') {
+  const weakSecrets = ['JWT_SECRET', 'JWT_REFRESH_SECRET'].filter(key => {
+    const v = process.env[key] || ''
+    return v.length < 32 || /your-|change|secret-key|placeholder/i.test(v)
+  })
+  if (weakSecrets.length > 0) {
+    console.error(`❌ Weak or placeholder secrets (use strong random values): ${weakSecrets.join(', ')}`)
+    process.exit(1)
+  }
+}
+
 const app = express()
 const PORT = process.env.PORT || 3001
+
+// Behind Railway/Vercel proxy — trust the first hop so req.ip and rate-limit
+// keys reflect the real client IP rather than the proxy's internal address
+app.set('trust proxy', 1)
 
 // Security headers
 app.use(helmet({
