@@ -2,6 +2,8 @@ import { Response, NextFunction } from 'express'
 import { adminService } from '../services/adminService'
 import { sendSuccess, sendPaginated } from '../utils/response'
 import { AuthRequest } from '../middleware/auth'
+import { updateCommentStatusSchema } from '../schemas/commentSchema'
+import { CommentStatus } from '@prisma/client'
 
 /**
  * Admin Controller — admin-only operations
@@ -16,9 +18,28 @@ export class AdminController {
       const page  = parseInt(req.query.page  as string) || 1
       const limit = parseInt(req.query.limit as string) || 20
 
-      const { comments, total } = await adminService.getAllComments(page, limit)
+      // 可选 status 过滤（无效值忽略，回退到总览）
+      const rawStatus = req.query.status as string | undefined
+      const status = rawStatus && rawStatus in CommentStatus ? (rawStatus as CommentStatus) : undefined
 
-      sendPaginated(res, comments, total, page, limit, 'Comments retrieved successfully')
+      const result = await adminService.getAllComments(page, limit, status)
+
+      sendPaginated(res, result.comments, result.total, result.page, result.limit, 'Comments retrieved successfully')
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * PATCH /api/admin/comments/:id
+   * 修改评论审核状态（VISIBLE/PENDING/HIDDEN/SPAM）
+   */
+  async updateCommentStatus(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params
+      const { status } = updateCommentStatusSchema.parse(req.body)
+      const comment = await adminService.setCommentStatus(id, status)
+      sendSuccess(res, comment, 'Comment status updated')
     } catch (error) {
       next(error)
     }
@@ -26,7 +47,7 @@ export class AdminController {
 
   /**
    * DELETE /api/admin/comments/:id
-   * Admin can delete any comment (and its replies via cascade)
+   * Admin soft-deletes any comment (replies stay under a placeholder)
    */
   async deleteComment(req: AuthRequest, res: Response, next: NextFunction) {
     try {

@@ -63,7 +63,7 @@ export class CommentController {
       const { commentId } = req.params
       const data = updateCommentSchema.parse(req.body)
 
-      const comment = await commentService.updateComment(commentId, data.content, req.user.id)
+      const comment = await commentService.updateComment(commentId, data.content, req.user.id, req.user.role === 'ADMIN')
 
       sendSuccess(res, comment, 'Comment updated successfully')
     } catch (error) {

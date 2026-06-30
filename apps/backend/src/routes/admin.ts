@@ -13,6 +13,7 @@ router.get('/stats', adminController.getStats.bind(adminController))
 
 // Comments management
 router.get('/comments', adminController.getAllComments.bind(adminController))
+router.patch('/comments/:id', adminController.updateCommentStatus.bind(adminController))
 router.delete('/comments/:id', adminController.deleteComment.bind(adminController))
 
 // Albums management (admin — includes drafts)

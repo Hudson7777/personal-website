@@ -7,6 +7,7 @@ export interface User {
   id: string
   email: string
   name: string
+  role: 'READER' | 'ADMIN'
 }
 
 interface AuthStore {
@@ -30,8 +31,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   refreshToken: localStorage.getItem('refreshToken'),
   isLoading: false,
   error: null,
-  // 登录接口只放行管理员邮箱，持有 token 即管理员；否则刷新页面会被踢回登录页
-  isAdmin: !!localStorage.getItem('accessToken'),
+  // 角色化后"持有 token"不再等于管理员：读者也有 token。管理员身份以 role 为准，刷新后从 localStorage 恢复。
+  isAdmin: localStorage.getItem('userRole') === 'ADMIN',
 
   login: async (email: string, password: string) => {
     set({ isLoading: true, error: null })
@@ -45,9 +46,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       if (!response.ok) throw new Error(res.message)
 
       const { user, accessToken, refreshToken } = res.data
-      set({ user, accessToken, refreshToken, isAdmin: true })
+      set({ user, accessToken, refreshToken, isAdmin: user.role === 'ADMIN' })
       localStorage.setItem('accessToken', accessToken)
       localStorage.setItem('refreshToken', refreshToken)
+      localStorage.setItem('userRole', user.role)
     } catch (error) {
       set({ error: error instanceof Error ? error.message : 'Login failed' })
       throw error
@@ -60,6 +62,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     set({ user: null, accessToken: null, refreshToken: null, isAdmin: false })
     localStorage.removeItem('accessToken')
     localStorage.removeItem('refreshToken')
+    localStorage.removeItem('userRole')
   },
 
   setUser: (user) => set({ user }),

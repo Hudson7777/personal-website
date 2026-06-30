@@ -31,8 +31,12 @@ class CommentService {
       throw new NotFoundError('Article')
     }
 
+    // 公开 scope 仅返回 VISIBLE 评论；admin scope 返回全部状态（含 PENDING/HIDDEN/SPAM）
+    const where: any = { articleId }
+    if (scope === 'public') where.status = 'VISIBLE'
+
     const comments = await prisma.comment.findMany({
-      where: { articleId },
+      where,
       include: {
         author: {
           select: {
@@ -92,12 +96,12 @@ class CommentService {
     content: string,
     parentId?: string
   ): Promise<CommentWithAuthor> {
-    // Verify article exists
+    // 只能给已发布文章评论：草稿不可评论，且不泄露草稿存在
     const article = await prisma.article.findUnique({
       where: { id: articleId },
     })
 
-    if (!article) {
+    if (!article || !article.published) {
       throw new NotFoundError('Article')
     }
 
@@ -141,8 +145,8 @@ class CommentService {
   /**
    * 更新评论
    */
-  async updateComment(commentId: string, content: string, userId: string): Promise<CommentWithAuthor> {
-    // Verify comment exists and user is the author
+  async updateComment(commentId: string, content: string, userId: string, isAdmin = false): Promise<CommentWithAuthor> {
+    // Verify comment exists and user is the author (or admin)
     const comment = await prisma.comment.findUnique({
       where: { id: commentId },
     })
@@ -151,7 +155,7 @@ class CommentService {
       throw new NotFoundError('Comment')
     }
 
-    if (comment.authorId !== userId) {
+    if (comment.authorId !== userId && !isAdmin) {
       throw new ForbiddenError('You can only edit your own comments')
     }
 

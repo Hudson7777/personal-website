@@ -113,22 +113,31 @@ model Tag {
   thoughts  ThoughtTag[]
 }
 
+enum CommentStatus {
+  VISIBLE
+  PENDING // 待审核
+  HIDDEN  // 管理员隐藏
+  SPAM
+}
+
 model Comment {
-  id        String     @id @default(cuid())
+  id        String        @id @default(cuid())
   content   String
-  deletedAt DateTime?  // 软删除：保留记录以维持回复链，前端显示"评论已删除"
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  status    CommentStatus @default(VISIBLE)
+  deletedAt DateTime?     // 软删除：保留记录以维持回复链，前端显示"评论已删除"
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId  String
-  article   Article    @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  article   Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
   articleId String
-  parentId  String?    // For nested replies
-  parent    Comment?   @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies   Comment[]  @relation("CommentReplies")
+  parentId  String?       // For nested replies
+  parent    Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[]     @relation("CommentReplies")
 
   @@index([authorId])
   @@index([articleId])
+  @@index([articleId, status])
   @@index([parentId])
 }
 
