@@ -2,6 +2,7 @@ import prisma from '../lib/prisma'
 import { PrismaClient, Comment } from '@prisma/client'
 import { visibilityWhere, Scope } from '../lib/visibility'
 import { NotFoundError, ForbiddenError, ValidationError } from '../utils/errors'
+import { isLikelySpam } from '../lib/antispam'
 
 
 
@@ -121,9 +122,13 @@ class CommentService {
       }
     }
 
+    // 启发式命中的评论进 PENDING 待审，不直接公开
+    const status = isLikelySpam(content) ? 'PENDING' : 'VISIBLE'
+
     const comment = await prisma.comment.create({
       data: {
         content,
+        status,
         articleId,
         authorId,
         parentId: parentId || null,

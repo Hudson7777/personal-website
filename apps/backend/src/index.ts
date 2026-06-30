@@ -2,10 +2,12 @@ import express, { Request, Response, NextFunction } from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import rateLimit from 'express-rate-limit'
+import pinoHttp from 'pino-http'
 import dotenv from 'dotenv'
 import path from 'path'
 import { sendError } from './utils/response'
 import prisma from './lib/prisma'
+import { logger } from './lib/logger'
 import { AppError } from './utils/errors'
 import articlesRouter from './routes/articles'
 import authRouter from './routes/auth'
@@ -84,23 +86,21 @@ app.use('/api/auth/', authLimiter)
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 
-// Request logging middleware
-app.use((req: Request, res: Response, next: NextFunction) => {
-  const start = Date.now()
-  res.on('finish', () => {
-    const duration = Date.now() - start
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path} - ${res.statusCode} (${duration}ms)`)
-  })
-  next()
-})
+// Structured request logging (pino-http attaches req.log + logs each request)
+app.use(pinoHttp({ logger }))
 
 // Static files serving
 app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')))
 app.use(express.static(path.join(process.cwd(), 'public')))
 
-// Health check
-app.get('/api/health', (req: Request, res: Response) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() })
+// Health check — reflects DB connectivity (readiness), not just liveness
+app.get('/api/health', async (req: Request, res: Response) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    res.json({ status: 'ok', timestamp: new Date().toISOString() })
+  } catch {
+    res.status(503).json({ status: 'error', timestamp: new Date().toISOString() })
+  }
 })
 
 // Routes

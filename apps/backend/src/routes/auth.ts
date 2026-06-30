@@ -1,11 +1,12 @@
 import { Router } from 'express'
 import { authController } from '../controllers/authController'
 import { authMiddleware } from '../middleware/auth'
+import { registerLimiter } from '../middleware/rateLimits'
 
 const router = Router()
 
 // Public
-router.post('/register', authController.register.bind(authController))
+router.post('/register', registerLimiter, authController.register.bind(authController))
 router.post('/login',    authController.login.bind(authController))
 router.post('/refresh',  authController.refresh.bind(authController))
 
