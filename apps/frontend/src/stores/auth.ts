@@ -18,6 +18,7 @@ interface AuthStore {
   error: string | null
   isAdmin: boolean
   login: (email: string, password: string) => Promise<void>
+  register: (email: string, password: string, name: string) => Promise<void>
   logout: () => void
   setUser: (user: User | null) => void
   setAccessToken: (token: string | null) => void
@@ -52,6 +53,30 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       localStorage.setItem('userRole', user.role)
     } catch (error) {
       set({ error: error instanceof Error ? error.message : 'Login failed' })
+      throw error
+    } finally {
+      set({ isLoading: false })
+    }
+  },
+
+  register: async (email: string, password: string, name: string) => {
+    set({ isLoading: true, error: null })
+    try {
+      const response = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, name }),
+      })
+      const res = await response.json()
+      if (!response.ok) throw new Error(res.message)
+
+      const { user, accessToken, refreshToken } = res.data
+      set({ user, accessToken, refreshToken, isAdmin: user.role === 'ADMIN' })
+      localStorage.setItem('accessToken', accessToken)
+      localStorage.setItem('refreshToken', refreshToken)
+      localStorage.setItem('userRole', user.role)
+    } catch (error) {
+      set({ error: error instanceof Error ? error.message : 'Registration failed' })
       throw error
     } finally {
       set({ isLoading: false })

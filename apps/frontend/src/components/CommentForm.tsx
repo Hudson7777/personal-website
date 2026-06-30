@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import Button from './Button'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 interface CommentFormProps {
   onSubmit: (content: string) => Promise<void>
@@ -17,6 +17,7 @@ export default function CommentForm({
   onCancelReply,
 }: CommentFormProps) {
   const { accessToken } = useAuthStore()
+  const location = useLocation()
   const [content, setContent] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -45,14 +46,20 @@ export default function CommentForm({
   }
 
   if (!accessToken) {
+    const redirect = encodeURIComponent(location.pathname)
     return (
       <div className="card-base p-6 text-center">
         <p className="text-muted-foreground mb-4">
-          You must be logged in to comment
+          Sign in to join the conversation
         </p>
-        <Link to="/admin/login">
-          <Button>Sign In</Button>
-        </Link>
+        <div className="flex gap-3 justify-center">
+          <Link to={`/login?redirect=${redirect}`}>
+            <Button>Sign In</Button>
+          </Link>
+          <Link to={`/register?redirect=${redirect}`}>
+            <Button variant="secondary">Register</Button>
+          </Link>
+        </div>
       </div>
     )
   }

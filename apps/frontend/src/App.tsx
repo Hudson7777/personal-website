@@ -15,6 +15,8 @@ import About from './pages/About'
 import Thoughts from './pages/Thoughts'
 import ThoughtDetail from './pages/ThoughtDetail'
 import AlbumDetail from './pages/AlbumDetail'
+import Login from './pages/Login'
+import Register from './pages/Register'
 
 // Admin pages are lazy-loaded so TipTap and admin code stay out of the public bundle
 const AdminLayout = lazy(() => import('./components/AdminLayout'))
@@ -59,6 +61,8 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/thoughts" element={<Thoughts />} />
               <Route path="/thoughts/:id" element={<ThoughtDetail />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
               <Route path="*" element={<NotFound />} />
             </Route>
 
