@@ -124,26 +124,36 @@ export class ArticleService {
     const readTime = data.content ? calculateReadTime(data.content) : undefined
     const { tagIds, ...rest } = data
 
-    const article = await prisma.article.update({
-      where: { id },
-      data: {
-        ...rest,
-        readTime,
-        tags: tagIds !== undefined ? {
-          deleteMany: {},
-          create: tagIds.map(tagId => ({ tag: { connect: { id: tagId } } }))
-        } : undefined,
-      },
-      include: articleInclude,
-    })
+    try {
+      const article = await prisma.article.update({
+        where: { id },
+        data: {
+          ...rest,
+          readTime,
+          tags: tagIds !== undefined ? {
+            deleteMany: {},
+            create: tagIds.map(tagId => ({ tag: { connect: { id: tagId } } }))
+          } : undefined,
+        },
+        include: articleInclude,
+      })
 
-    return mapArticleTags(article)
+      return mapArticleTags(article)
+    } catch (error: any) {
+      if (error?.code === 'P2025') throw new NotFoundError('Article')
+      throw error
+    }
   }
 
   async deleteArticle(id: string) {
-    await prisma.article.delete({
-      where: { id },
-    })
+    try {
+      await prisma.article.delete({
+        where: { id },
+      })
+    } catch (error: any) {
+      if (error?.code === 'P2025') throw new NotFoundError('Article')
+      throw error
+    }
   }
 
   async getRelatedArticles(articleId: string, limit: number = 3) {

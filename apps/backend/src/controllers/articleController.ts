@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
+import { z } from 'zod'
 import { articleService } from '../services/articleService'
 import { createArticleSchema, updateArticleSchema, queryArticlesSchema } from '../schemas/articleSchema'
 import { sendSuccess, sendPaginated, sendError } from '../utils/response'
@@ -94,7 +95,7 @@ export class ArticleController {
   async getRelatedArticles(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : 3
+      const limit = z.coerce.number().int().positive().max(20).catch(3).parse(req.query.limit)
 
       const articles = await articleService.getRelatedArticles(id, limit)
       sendSuccess(res, articles, 'Related articles retrieved successfully')

@@ -1,7 +1,7 @@
 import prisma from '../lib/prisma'
 import { PrismaClient, Comment } from '@prisma/client'
 import { visibilityWhere, Scope } from '../lib/visibility'
-import { NotFoundError } from '../utils/errors'
+import { NotFoundError, ForbiddenError, ValidationError } from '../utils/errors'
 
 
 
@@ -98,7 +98,7 @@ class CommentService {
     })
 
     if (!article) {
-      throw new Error('Article not found')
+      throw new NotFoundError('Article')
     }
 
     // If parentId is provided, verify parent comment exists
@@ -108,12 +108,12 @@ class CommentService {
       })
 
       if (!parentComment || parentComment.deletedAt) {
-        throw new Error('Parent comment not found')
+        throw new NotFoundError('Comment')
       }
 
       // Ensure parent comment belongs to the same article
       if (parentComment.articleId !== articleId) {
-        throw new Error('Parent comment does not belong to this article')
+        throw new ValidationError('Parent comment does not belong to this article')
       }
     }
 
@@ -148,11 +148,11 @@ class CommentService {
     })
 
     if (!comment || comment.deletedAt) {
-      throw new Error('Comment not found')
+      throw new NotFoundError('Comment')
     }
 
     if (comment.authorId !== userId) {
-      throw new Error('You can only edit your own comments')
+      throw new ForbiddenError('You can only edit your own comments')
     }
 
     const updatedComment = await prisma.comment.update({
@@ -182,12 +182,12 @@ class CommentService {
     })
 
     if (!comment || comment.deletedAt) {
-      throw new Error('Comment not found')
+      throw new NotFoundError('Comment')
     }
 
     // Check if user is author or admin
     if (comment.authorId !== userId && !isAdmin) {
-      throw new Error('You can only delete your own comments')
+      throw new ForbiddenError('You can only delete your own comments')
     }
 
     // Soft delete — replies stay visible under a "deleted" placeholder
