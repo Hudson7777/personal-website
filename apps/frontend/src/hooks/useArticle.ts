@@ -1,40 +1,24 @@
-import { useState, useEffect } from 'react'
-import { Article } from '@shared/types'
+import { useQuery } from '@tanstack/react-query'
 import articleService from '@/services/articleService'
 
 export const useArticle = (id: string | undefined) => {
-  const [article, setArticle] = useState<Article | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const query = useQuery({
+    queryKey: ['article', id],
+    enabled: !!id,
+    queryFn: async () => {
+      const data = await articleService.getArticleById(id!)
+      if (!data) throw new Error('Article not found')
+      return data
+    },
+  })
 
-  useEffect(() => {
-    if (!id) {
-      setError('Article ID is required')
-      setIsLoading(false)
-      return
-    }
-
-    const fetchArticle = async () => {
-      try {
-        setIsLoading(true)
-        setError(null)
-        const data = await articleService.getArticleById(id)
-        if (!data) {
-          setError('Article not found')
-          setArticle(null)
-        } else {
-          setArticle(data)
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch article')
-        setArticle(null)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchArticle()
-  }, [id])
-
-  return { article, isLoading, error }
+  return {
+    article: query.data ?? null,
+    isLoading: !!id && query.isLoading,
+    error: !id
+      ? 'Article ID is required'
+      : query.error
+        ? (query.error as Error).message
+        : null,
+  }
 }

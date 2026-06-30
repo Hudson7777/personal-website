@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Article, ArticleCategory } from '@shared/types'
+import { useQuery } from '@tanstack/react-query'
+import { ArticleCategory } from '@shared/types'
 import articleService from '@/services/articleService'
 
 interface UseArticlesOptions {
@@ -8,33 +8,17 @@ interface UseArticlesOptions {
 }
 
 export const useArticles = (options?: UseArticlesOptions) => {
-  const [articles, setArticles] = useState<Article[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const query = useQuery({
+    queryKey: ['articles', options?.category ?? null, options?.limit ?? null],
+    queryFn: () =>
+      options?.category
+        ? articleService.getArticlesByCategory(options.category, options.limit)
+        : articleService.getAllArticles(options?.limit),
+  })
 
-  useEffect(() => {
-    const fetchArticles = async () => {
-      try {
-        setIsLoading(true)
-        setError(null)
-
-        let data: Article[]
-        if (options?.category) {
-          data = await articleService.getArticlesByCategory(options.category, options.limit)
-        } else {
-          data = await articleService.getAllArticles(options?.limit)
-        }
-
-        setArticles(data)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch articles')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchArticles()
-  }, [options?.category, options?.limit])
-
-  return { articles, isLoading, error }
+  return {
+    articles: query.data ?? [],
+    isLoading: query.isLoading,
+    error: query.error ? (query.error as Error).message : null,
+  }
 }

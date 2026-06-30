@@ -1,19 +1,16 @@
-import { useState, useEffect } from 'react'
-import albumService, { Album } from '@/services/albumService'
+import { useQuery } from '@tanstack/react-query'
+import albumService from '@/services/albumService'
 
 export const useAlbum = (id: string) => {
-  const [album, setAlbum] = useState<Album | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const query = useQuery({
+    queryKey: ['album', id],
+    enabled: !!id,
+    queryFn: () => albumService.getAlbumById(id),
+  })
 
-  useEffect(() => {
-    if (!id) return
-    setIsLoading(true)
-    albumService.getAlbumById(id)
-      .then(setAlbum)
-      .catch(err => setError(err instanceof Error ? err.message : 'Failed to fetch album'))
-      .finally(() => setIsLoading(false))
-  }, [id])
-
-  return { album, isLoading, error }
+  return {
+    album: query.data ?? null,
+    isLoading: !!id && query.isLoading,
+    error: query.error ? (query.error as Error).message : null,
+  }
 }

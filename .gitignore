@@ -68,3 +68,6 @@ graphify-out/
 # Playwright artifacts
 playwright-report/
 test-results/
+
+# playwright-cli session artifacts
+.playwright-cli/

@@ -1,18 +1,15 @@
-import { useState, useEffect } from 'react'
-import thoughtService, { Thought } from '@/services/thoughtService'
+import { useQuery } from '@tanstack/react-query'
+import thoughtService from '@/services/thoughtService'
 
 export const useThoughts = (tagSlug?: string) => {
-  const [thoughts, setThoughts] = useState<Thought[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const query = useQuery({
+    queryKey: ['thoughts', tagSlug ?? null],
+    queryFn: () => thoughtService.getThoughts({ tagSlug, limit: 100 }).then(r => r.items),
+  })
 
-  useEffect(() => {
-    setIsLoading(true)
-    thoughtService.getThoughts({ tagSlug, limit: 100 })
-      .then(({ items }) => setThoughts(items))
-      .catch(err => setError(err instanceof Error ? err.message : 'Failed to fetch thoughts'))
-      .finally(() => setIsLoading(false))
-  }, [tagSlug])
-
-  return { thoughts, isLoading, error }
+  return {
+    thoughts: query.data ?? [],
+    isLoading: query.isLoading,
+    error: query.error ? (query.error as Error).message : null,
+  }
 }
