@@ -1,5 +1,6 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth'
 import ErrorBoundary from './ErrorBoundary'
@@ -87,20 +88,38 @@ export default function Layout() {
               {/* Desktop auth cluster */}
               <div className="hidden md:flex items-center gap-4">
                 {accessToken ? (
-                  <>
-                    {isAdmin && (
-                      <Link to="/admin/dashboard" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-                        后台
-                      </Link>
-                    )}
-                    <span className="text-sm text-muted-foreground">{user?.name ?? '账户'}</span>
-                    <button
-                      onClick={handleLogout}
-                      className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      登出
-                    </button>
-                  </>
+                  <DropdownMenu.Root>
+                    <DropdownMenu.Trigger className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors outline-none">
+                      {user?.name ?? '账户'}
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </DropdownMenu.Trigger>
+                    <DropdownMenu.Portal>
+                      <DropdownMenu.Content
+                        align="end"
+                        sideOffset={10}
+                        className="min-w-[140px] rounded-lg border border-border bg-white shadow-md p-1 z-50"
+                      >
+                        {isAdmin && (
+                          <DropdownMenu.Item asChild>
+                            <Link
+                              to="/admin/dashboard"
+                              className="block px-3 py-2 text-sm rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer outline-none"
+                            >
+                              后台
+                            </Link>
+                          </DropdownMenu.Item>
+                        )}
+                        <DropdownMenu.Item
+                          onSelect={handleLogout}
+                          className="px-3 py-2 text-sm rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer outline-none"
+                        >
+                          登出
+                        </DropdownMenu.Item>
+                      </DropdownMenu.Content>
+                    </DropdownMenu.Portal>
+                  </DropdownMenu.Root>
                 ) : (
                   <>
                     <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
