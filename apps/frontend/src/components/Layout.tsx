@@ -97,9 +97,9 @@ export default function Layout() {
                     </DropdownMenu.Trigger>
                     <DropdownMenu.Portal>
                       <DropdownMenu.Content
-                        align="end"
-                        sideOffset={12}
-                        className="min-w-[9rem] rounded-lg border border-border bg-white shadow-lg p-1"
+                        align="center"
+                        sideOffset={8}
+                        className="z-[60] min-w-[9rem] rounded-lg border border-border bg-white shadow-lg p-1"
                       >
                         {isAdmin && (
                           <DropdownMenu.Item asChild>
