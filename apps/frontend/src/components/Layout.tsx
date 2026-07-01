@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth'
 import ErrorBoundary from './ErrorBoundary'
 import ScrollToTop from './ScrollToTop'
 import { useRevealAll } from '@/hooks/useScrollReveal'
@@ -10,9 +11,15 @@ import Container from './Container'
 export default function Layout() {
   const location = useLocation()
   const navigate  = useNavigate()
+  const { user, accessToken, isAdmin, logout } = useAuthStore()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   useRevealAll()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10)
@@ -76,23 +83,56 @@ export default function Layout() {
               ))}
             </div>
 
-            {/* Search icon */}
-            <button
-              onClick={() => navigate('/search')}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              aria-label="Search"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </button>
+            <div className="flex items-center gap-2">
+              {/* Desktop auth cluster */}
+              <div className="hidden md:flex items-center gap-4">
+                {accessToken ? (
+                  <>
+                    {isAdmin && (
+                      <Link to="/admin/dashboard" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                        后台
+                      </Link>
+                    )}
+                    <span className="text-sm text-muted-foreground">{user?.name ?? '账户'}</span>
+                    <button
+                      onClick={handleLogout}
+                      className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      登出
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                      登录
+                    </Link>
+                    <Link
+                      to="/register"
+                      className="text-sm font-medium px-3 py-1.5 rounded-lg bg-accent text-white hover:opacity-90 transition-opacity"
+                    >
+                      注册
+                    </Link>
+                  </>
+                )}
+              </div>
 
-            {/* Mobile hamburger button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            >
+              {/* Search icon */}
+              <button
+                onClick={() => navigate('/search')}
+                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                aria-label="Search"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </button>
+
+              {/* Mobile hamburger button */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              >
               {mobileMenuOpen ? (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -102,7 +142,8 @@ export default function Layout() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               )}
-            </button>
+              </button>
+            </div>
           </div>
         </Container>
 
@@ -124,6 +165,46 @@ export default function Layout() {
                   {item.label}
                 </Link>
               ))}
+
+              {/* Auth entries */}
+              <div className="border-t border-border mt-2 pt-2 space-y-1">
+                {accessToken ? (
+                  <>
+                    {isAdmin && (
+                      <Link
+                        to="/admin/dashboard"
+                        className="block px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      >
+                        后台
+                      </Link>
+                    )}
+                    {user?.name && (
+                      <span className="block px-4 py-2 text-sm text-muted-foreground">{user.name}</span>
+                    )}
+                    <button
+                      onClick={handleLogout}
+                      className="block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    >
+                      登出
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      className="block px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    >
+                      登录
+                    </Link>
+                    <Link
+                      to="/register"
+                      className="block px-4 py-3 rounded-lg text-sm font-medium text-accent hover:bg-muted transition-colors"
+                    >
+                      注册
+                    </Link>
+                  </>
+                )}
+              </div>
             </Container>
           </div>
         )}

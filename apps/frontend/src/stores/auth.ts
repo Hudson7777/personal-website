@@ -26,8 +26,17 @@ interface AuthStore {
   refreshAccessToken: () => Promise<void>
 }
 
+const storedUser: User | null = (() => {
+  try {
+    const raw = localStorage.getItem('user')
+    return raw ? (JSON.parse(raw) as User) : null
+  } catch {
+    return null
+  }
+})()
+
 export const useAuthStore = create<AuthStore>((set, get) => ({
-  user: null,
+  user: storedUser,
   accessToken: localStorage.getItem('accessToken'),
   refreshToken: localStorage.getItem('refreshToken'),
   isLoading: false,
@@ -51,6 +60,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       localStorage.setItem('accessToken', accessToken)
       localStorage.setItem('refreshToken', refreshToken)
       localStorage.setItem('userRole', user.role)
+      localStorage.setItem('user', JSON.stringify(user))
     } catch (error) {
       set({ error: error instanceof Error ? error.message : 'Login failed' })
       throw error
@@ -75,6 +85,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       localStorage.setItem('accessToken', accessToken)
       localStorage.setItem('refreshToken', refreshToken)
       localStorage.setItem('userRole', user.role)
+      localStorage.setItem('user', JSON.stringify(user))
     } catch (error) {
       set({ error: error instanceof Error ? error.message : 'Registration failed' })
       throw error
@@ -88,6 +99,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     localStorage.removeItem('accessToken')
     localStorage.removeItem('refreshToken')
     localStorage.removeItem('userRole')
+    localStorage.removeItem('user')
   },
 
   setUser: (user) => set({ user }),
