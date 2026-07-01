@@ -89,33 +89,33 @@ export default function Layout() {
               <div className="hidden md:flex items-center gap-4">
                 {accessToken ? (
                   <DropdownMenu.Root>
-                    <DropdownMenu.Trigger className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors outline-none">
-                      {user?.name ?? '账户'}
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <DropdownMenu.Trigger className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors outline-none data-[state=open]:text-foreground">
+                      <span className="max-w-[10rem] truncate">{user?.name ?? 'Account'}</span>
+                      <svg className="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
                     </DropdownMenu.Trigger>
                     <DropdownMenu.Portal>
                       <DropdownMenu.Content
                         align="end"
-                        sideOffset={10}
-                        className="min-w-[140px] rounded-lg border border-border bg-white shadow-md p-1 z-50"
+                        sideOffset={12}
+                        className="min-w-[9rem] rounded-lg border border-border bg-white shadow-lg p-1"
                       >
                         {isAdmin && (
                           <DropdownMenu.Item asChild>
                             <Link
                               to="/admin/dashboard"
-                              className="block px-3 py-2 text-sm rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer outline-none"
+                              className="block px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer outline-none"
                             >
-                              后台
+                              Dashboard
                             </Link>
                           </DropdownMenu.Item>
                         )}
                         <DropdownMenu.Item
                           onSelect={handleLogout}
-                          className="px-3 py-2 text-sm rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer outline-none"
+                          className="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer outline-none"
                         >
-                          登出
+                          Sign Out
                         </DropdownMenu.Item>
                       </DropdownMenu.Content>
                     </DropdownMenu.Portal>
@@ -123,13 +123,13 @@ export default function Layout() {
                 ) : (
                   <>
                     <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-                      登录
+                      Sign In
                     </Link>
                     <Link
                       to="/register"
                       className="text-sm font-medium px-3 py-1.5 rounded-lg bg-accent text-white hover:opacity-90 transition-opacity"
                     >
-                      注册
+                      Sign Up
                     </Link>
                   </>
                 )}
@@ -189,22 +189,22 @@ export default function Layout() {
               <div className="border-t border-border mt-2 pt-2 space-y-1">
                 {accessToken ? (
                   <>
+                    {user?.name && (
+                      <span className="block px-4 py-2 text-xs uppercase tracking-wide text-muted-foreground/70">{user.name}</span>
+                    )}
                     {isAdmin && (
                       <Link
                         to="/admin/dashboard"
                         className="block px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                       >
-                        后台
+                        Dashboard
                       </Link>
-                    )}
-                    {user?.name && (
-                      <span className="block px-4 py-2 text-sm text-muted-foreground">{user.name}</span>
                     )}
                     <button
                       onClick={handleLogout}
                       className="block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                     >
-                      登出
+                      Sign Out
                     </button>
                   </>
                 ) : (
@@ -213,13 +213,13 @@ export default function Layout() {
                       to="/login"
                       className="block px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                     >
-                      登录
+                      Sign In
                     </Link>
                     <Link
                       to="/register"
                       className="block px-4 py-3 rounded-lg text-sm font-medium text-accent hover:bg-muted transition-colors"
                     >
-                      注册
+                      Sign Up
                     </Link>
                   </>
                 )}

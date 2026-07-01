@@ -57,7 +57,7 @@ export default function CommentForm({
             <Button>Sign In</Button>
           </Link>
           <Link to={`/register?redirect=${redirect}`}>
-            <Button variant="secondary">Register</Button>
+            <Button variant="secondary">Sign Up</Button>
           </Link>
         </div>
       </div>
