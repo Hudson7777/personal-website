@@ -44,10 +44,10 @@ export class ArticleService {
     }
 
     if (search) {
+      // content is TipTap HTML: ILIKE will match tags/attributes and has no index for full table scan, only search title + excerpt
       where.OR = [
         { title: { contains: search, mode: 'insensitive' } },
         { excerpt: { contains: search, mode: 'insensitive' } },
-        { content: { contains: search, mode: 'insensitive' } },
       ]
     }
 
