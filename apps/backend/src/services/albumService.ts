@@ -2,6 +2,7 @@ import prisma from '../lib/prisma'
 import { CreateAlbumInput, UpdateAlbumInput, UpdatePhotoInput } from '../schemas/albumSchema'
 import { NotFoundError, ValidationError, getErrorCode } from '../utils/errors'
 import { deleteUploadedFile } from '../middleware/upload'
+import { visibilityWhere, Scope } from '../lib/visibility'
 
 // 封面在数据库里是 coverPhotoId 外键，对外 API 仍暴露 coverImage（URL 字符串）
 function mapCoverImage<T extends { coverPhoto?: { url: string } | null }>(album: T) {
@@ -12,9 +13,9 @@ function mapCoverImage<T extends { coverPhoto?: { url: string } | null }>(album:
 const coverPhotoInclude = { coverPhoto: { select: { url: true } } }
 
 export class AlbumService {
-  async getPublishedAlbums() {
+  async getAlbums(scope: Scope = 'public') {
     const albums = await prisma.album.findMany({
-      where: { published: true },
+      where: { ...visibilityWhere(scope) },
       orderBy: { sortOrder: 'asc' },
       include: {
         ...coverPhotoInclude,
@@ -43,9 +44,9 @@ export class AlbumService {
     }))
   }
 
-  async getAlbumById(id: string, includeUnpublished = false) {
-    const album = await prisma.album.findUnique({
-      where: { id },
+  async getAlbumById(id: string, scope: Scope = 'public') {
+    const album = await prisma.album.findFirst({
+      where: { id, ...visibilityWhere(scope) },
       include: {
         ...coverPhotoInclude,
         photos: {
@@ -55,10 +56,6 @@ export class AlbumService {
     })
 
     if (!album) {
-      throw new NotFoundError('Album')
-    }
-
-    if (!includeUnpublished && !album.published) {
       throw new NotFoundError('Album')
     }
 

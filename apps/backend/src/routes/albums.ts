@@ -1,13 +1,13 @@
 import { Router } from 'express'
 import { albumController } from '../controllers/albumController'
-import { authMiddleware, requireRole } from '../middleware/auth'
+import { authMiddleware, requireRole, optionalAuth } from '../middleware/auth'
 import { upload } from '../middleware/upload'
 
 const router = Router()
 
-// Public routes
-router.get('/', albumController.getAlbums.bind(albumController))
-router.get('/:id', albumController.getAlbumById.bind(albumController))
+// Public reads (optionalAuth: admin token → admin scope 可见未发布；匿名 → public)
+router.get('/', optionalAuth, albumController.getAlbums.bind(albumController))
+router.get('/:id', optionalAuth, albumController.getAlbumById.bind(albumController))
 
 // Protected routes — IMPORTANT: /reorder must be registered BEFORE /:photoId
 router.post('/:id/photos', authMiddleware, requireRole('ADMIN'), upload.array('photos', 20), albumController.addPhotos.bind(albumController))

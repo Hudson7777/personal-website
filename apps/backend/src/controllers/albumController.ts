@@ -11,20 +11,23 @@ import {
 } from '../schemas/albumSchema'
 import { sendSuccess, sendError } from '../utils/response'
 import { AuthRequest } from '../middleware/auth'
+import { Scope } from '../lib/visibility'
 
 export class AlbumController {
-  async getAlbums(req: Request, res: Response, next: NextFunction) {
+  async getAlbums(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const albums = await albumService.getPublishedAlbums()
+      const scope: Scope = req.user?.role === 'ADMIN' ? 'admin' : 'public'
+      const albums = await albumService.getAlbums(scope)
       sendSuccess(res, albums, 'Albums retrieved successfully')
     } catch (error) {
       next(error)
     }
   }
 
-  async getAlbumById(req: Request, res: Response, next: NextFunction) {
+  async getAlbumById(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const album = await albumService.getAlbumById(req.params.id)
+      const scope: Scope = req.user?.role === 'ADMIN' ? 'admin' : 'public'
+      const album = await albumService.getAlbumById(req.params.id, scope)
       sendSuccess(res, album, 'Album retrieved successfully')
     } catch (error) {
       next(error)
@@ -127,7 +130,7 @@ export class AlbumController {
 
   async getAdminAlbumById(req: Request, res: Response, next: NextFunction) {
     try {
-      const album = await albumService.getAlbumById(req.params.id, true)
+      const album = await albumService.getAlbumById(req.params.id, 'admin')
       sendSuccess(res, album, 'Album retrieved successfully')
     } catch (error) {
       next(error)
