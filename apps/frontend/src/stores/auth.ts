@@ -95,6 +95,14 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   logout: () => {
+    const accessToken = get().accessToken
+    if (accessToken) {
+      // fire-and-forget：通知后端自增 tokenVersion，吊销该用户所有已签发 token；失败不阻断本地清理
+      fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }).catch(() => {})
+    }
     set({ user: null, accessToken: null, refreshToken: null, isAdmin: false })
     localStorage.removeItem('accessToken')
     localStorage.removeItem('refreshToken')
