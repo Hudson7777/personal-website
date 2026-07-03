@@ -85,10 +85,10 @@ export const getFileUrl = (filename: string): string => {
  */
 export const deleteUploadedFile = (filename: string): boolean => {
   try {
-    const filePath = path.join(UPLOAD_DIR, filename)
-    
-    // 安全检查：确保文件在上传目录内
-    if (!filePath.startsWith(UPLOAD_DIR)) {
+    const filePath = path.resolve(UPLOAD_DIR, filename)
+
+    // 安全检查：确保文件在上传目录内（resolve 消解 ../；加分隔符防同前缀目录绕过，如 uploads_evil/）
+    if (!filePath.startsWith(path.resolve(UPLOAD_DIR) + path.sep)) {
       return false
     }
 
