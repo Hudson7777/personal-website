@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { useToast } from '@/hooks/useToast'
 
@@ -28,58 +29,77 @@ interface UseAdminListOptions<T> {
 export function useAdminList<T extends { id: string; published?: boolean }>(
   options: UseAdminListOptions<T>
 ) {
-  const [items, setItems] = useState<T[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [pendingId, setPendingId] = useState<string | null>(null)
+  const queryClient = useQueryClient()
   const toast = useToast()
+  const [pendingId, setPendingId] = useState<string | null>(null)
+
+  const queryKey = ['admin-list', options.listEndpoint]
+  // itemEndpoint '/articles' → 公开缓存 key 根 'articles'（匹配 useArticles 等的 queryKey 前缀）
+  const publicKeyRoot = options.itemEndpoint.replace(/^\//, '')
+
+  const query = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const response = await api.get(options.listEndpoint)
+      return options.getItems(response.data)
+    },
+  })
 
   useEffect(() => {
-    fetchList()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const fetchList = async () => {
-    try {
-      setIsLoading(true)
-      const response = await api.get(options.listEndpoint)
-      setItems(options.getItems(response.data))
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : options.fetchErrorMessage)
-    } finally {
-      setIsLoading(false)
+    if (query.error) {
+      toast.error(query.error instanceof Error ? query.error.message : options.fetchErrorMessage)
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query.error])
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => api.delete(`${options.itemEndpoint}/${id}`),
+    onSuccess: (_res, id) => {
+      queryClient.setQueryData<T[]>(queryKey, (prev) => prev?.filter((item) => item.id !== id))
+      queryClient.invalidateQueries({ queryKey: [publicKeyRoot] })
+      toast.success(options.delete.successMessage)
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : options.delete.errorMessage)
+    },
+    onSettled: () => setPendingId(null),
+  })
+
+  const togglePublishMutation = useMutation({
+    mutationFn: ({ id, published }: { id: string; published: boolean }) =>
+      api.put(`${options.itemEndpoint}/${id}`, { published: !published }),
+    onSuccess: (_res, { id, published }) => {
+      queryClient.setQueryData<T[]>(queryKey, (prev) =>
+        prev?.map((item) => (item.id === id ? { ...item, published: !published } : item))
+      )
+      queryClient.invalidateQueries({ queryKey: [publicKeyRoot] })
+      toast.success(options.togglePublish!.successMessage(published))
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : options.togglePublish!.errorMessage)
+    },
+    onSettled: () => setPendingId(null),
+  })
 
   const handleDelete = async (id: string) => {
     if (pendingId) return
     if (!confirm(options.delete.confirmMessage)) return
-    try {
-      setPendingId(id)
-      await api.delete(`${options.itemEndpoint}/${id}`)
-      setItems(prev => prev.filter(item => item.id !== id))
-      toast.success(options.delete.successMessage)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : options.delete.errorMessage)
-    } finally {
-      setPendingId(null)
-    }
+    setPendingId(id)
+    deleteMutation.mutate(id)
   }
 
   const handleTogglePublish = async (id: string, published: boolean) => {
-    const config = options.togglePublish
-    if (!config) return
+    if (!options.togglePublish) return
     if (pendingId) return
-    try {
-      setPendingId(id)
-      await api.put(`${options.itemEndpoint}/${id}`, { published: !published })
-      setItems(prev => prev.map(item => (item.id === id ? { ...item, published: !published } : item)))
-      toast.success(config.successMessage(published))
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : config.errorMessage)
-    } finally {
-      setPendingId(null)
-    }
+    setPendingId(id)
+    togglePublishMutation.mutate({ id, published })
   }
 
-  return { items, isLoading, pendingId, handleDelete, handleTogglePublish }
+  return {
+    items: query.data ?? [],
+    isLoading: query.isLoading,
+    pendingId,
+    handleDelete,
+    handleTogglePublish,
+  }
 }
