@@ -164,9 +164,12 @@ class CommentService {
       throw new ForbiddenError('You can only edit your own comments')
     }
 
+    // 编辑内容同样过反垃圾：非 admin 命中则退回待审，防止「先发正常评论再改成垃圾」绕过
+    const flaggedAsSpam = !isAdmin && isLikelySpam(content)
+
     const updatedComment = await prisma.comment.update({
       where: { id: commentId },
-      data: { content },
+      data: flaggedAsSpam ? { content, status: 'PENDING' } : { content },
       include: {
         author: {
           select: {
