@@ -119,18 +119,15 @@ export class AlbumService {
       throw new NotFoundError('Album')
     }
 
-    const photos = await Promise.all(
-      files.map((file, i) =>
-        prisma.photo.create({
-          data: {
-            albumId,
-            url: `/uploads/${file.filename}`,
-            width: imageSizes[i]?.width ?? null,
-            height: imageSizes[i]?.height ?? null,
-          },
-        })
-      )
-    )
+    // createManyAndReturn：单次往返批量插入（此前是 N 次 create 并发，N 张图 = N 次 Neon 往返）
+    const photos = await prisma.photo.createManyAndReturn({
+      data: files.map((file, i) => ({
+        albumId,
+        url: `/uploads/${file.filename}`,
+        width: imageSizes[i]?.width ?? null,
+        height: imageSizes[i]?.height ?? null,
+      })),
+    })
 
     return photos
   }
