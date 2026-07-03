@@ -21,7 +21,8 @@ import thoughtsRouter from './routes/thoughts'
 dotenv.config()
 
 // Fail fast on missing required configuration
-const requiredEnvs = ['DATABASE_URL', 'JWT_SECRET', 'JWT_REFRESH_SECRET', 'ADMIN_EMAILS']
+// ADMIN_EMAILS 不在此列：运行时 RBAC 走 DB role，该变量仅 scripts/（init/reset/backfill-admin）使用
+const requiredEnvs = ['DATABASE_URL', 'JWT_SECRET', 'JWT_REFRESH_SECRET']
 if (process.env.NODE_ENV === 'production') {
   requiredEnvs.push('CORS_ORIGIN')
 }
