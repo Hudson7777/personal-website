@@ -82,16 +82,7 @@ export class ArticleService {
   async getArticleById(id: string, scope: Scope = 'public') {
     const article = await prisma.article.findFirst({
       where: { id, ...visibilityWhere(scope) },
-      include: {
-        author: { select: { id: true, name: true, avatar: true } },
-        tags: { include: { tag: true } },
-        comments: {
-          include: {
-            author: { select: { id: true, name: true, avatar: true } },
-          },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      include: articleInclude,
     })
 
     if (!article) {
