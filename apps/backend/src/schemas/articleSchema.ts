@@ -31,7 +31,7 @@ export const queryArticlesSchema = z.object({
   category: ArticleCategory.optional(),
   published: z.enum(['true', 'false']).transform(v => v === 'true').optional(),
   search: z.string().optional(),
-  sort: z.enum(['latest', 'oldest', 'popular']).optional().default('latest'),
+  sort: z.enum(['latest', 'oldest']).optional().default('latest'),
 })
 
 export type QueryArticlesInput = z.infer<typeof queryArticlesSchema>

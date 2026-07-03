@@ -56,8 +56,6 @@ export class ArticleService {
     let orderBy: Prisma.ArticleOrderByWithRelationInput = { createdAt: 'desc' }
     if (sort === 'oldest') {
       orderBy = { createdAt: 'asc' }
-    } else if (sort === 'popular') {
-      orderBy = { updatedAt: 'desc' }
     }
 
     const [articles, total] = await Promise.all([
