@@ -120,6 +120,11 @@ class CommentService {
       if (parentComment.articleId !== articleId) {
         throw new ValidationError('Parent comment does not belong to this article')
       }
+
+      // 只能回复公开可见的评论：父评论待审/隐藏/垃圾时，回复会成为树上的孤儿节点（发了但永远不显示）
+      if (parentComment.status !== 'VISIBLE') {
+        throw new ValidationError('Cannot reply to a comment that is not visible')
+      }
     }
 
     // 启发式命中的评论进 PENDING 待审，不直接公开

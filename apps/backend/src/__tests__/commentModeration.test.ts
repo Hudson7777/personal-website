@@ -54,3 +54,29 @@ describe('updateComment 反垃圾重检', () => {
     )
   })
 })
+
+describe('createComment 父评论状态校验', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    db.article.findUnique.mockResolvedValue({ id: 'a1', published: true })
+    db.comment.create.mockResolvedValue({ id: 'c2', author: { id: 'u1', name: 'n', avatar: null } })
+  })
+
+  it('回复 PENDING 父评论 → 抛 ValidationError', async () => {
+    db.comment.findUnique.mockResolvedValue({
+      id: 'p1', articleId: 'a1', deletedAt: null, status: 'PENDING',
+    })
+    await expect(
+      commentService.createComment('a1', 'u1', 'a reply', 'p1')
+    ).rejects.toThrowError(/not visible/i)
+    expect(db.comment.create).not.toHaveBeenCalled()
+  })
+
+  it('回复 VISIBLE 父评论 → 正常创建', async () => {
+    db.comment.findUnique.mockResolvedValue({
+      id: 'p1', articleId: 'a1', deletedAt: null, status: 'VISIBLE',
+    })
+    await commentService.createComment('a1', 'u1', 'a reply', 'p1')
+    expect(db.comment.create).toHaveBeenCalledOnce()
+  })
+})
