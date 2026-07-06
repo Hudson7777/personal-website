@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const ArticleCategory = z.enum(['ai', 'history', 'investment'])
+export const ArticleCategory = z.enum(['ai', 'history', 'investment', 'musings'])
 export type ArticleCategory = z.infer<typeof ArticleCategory>
 
 export const createArticleSchema = z.object({

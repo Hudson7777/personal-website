@@ -14,9 +14,10 @@ const CATEGORY_LABELS: Partial<Record<FilterCategory, string>> & Record<'all', s
   ai: 'AI',
   history: 'History',
   investment: 'Investment',
+  musings: '随想',
 }
 
-const FILTER_TABS: FilterCategory[] = ['all', 'ai', 'history', 'investment']
+const FILTER_TABS: FilterCategory[] = ['all', 'ai', 'history', 'investment', 'musings']
 
 export default function Articles() {
   const [activeCategory, setActiveCategory] = useState<FilterCategory>('all')

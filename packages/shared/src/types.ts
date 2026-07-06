@@ -8,7 +8,7 @@ export interface User {
 }
 
 // Article types — reflects actual API response shape
-export type ArticleCategory = 'ai' | 'history' | 'investment'
+export type ArticleCategory = 'ai' | 'history' | 'investment' | 'musings'
 
 export interface Article {
   id: string

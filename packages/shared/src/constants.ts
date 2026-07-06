@@ -3,12 +3,14 @@ export const ARTICLE_CATEGORIES = {
   AI: 'ai',
   HISTORY: 'history',
   INVESTMENT: 'investment',
+  MUSINGS: 'musings',
 } as const
 
 export const CATEGORY_LABELS = {
   ai: 'AI',
   history: 'History',
   investment: 'Investment',
+  musings: '随想',
 } as const
 
 // Pagination

@@ -26,6 +26,7 @@ const CATEGORIES: { value: ArticleCategory; label: string }[] = [
   { value: 'ai',         label: 'AI Articles' },
   { value: 'history',    label: 'History' },
   { value: 'investment', label: 'Investment' },
+  { value: 'musings',    label: '随想' },
 ]
 
 // ─── TipTap Toolbar ──────────────────────────────────────────────
